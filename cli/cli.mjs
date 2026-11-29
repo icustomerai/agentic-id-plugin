@@ -52,6 +52,8 @@ Everywhere:
   --max-credits N   the most the call may charge. Needed for anything over 10 credits and for every --file run.
   --preview         free: what the call would do and could cost, with a plan ID good for 30 minutes (--count: old name, discover)
   --plan <id>       run exactly what a preview quoted; needs --max-credits
+  --effort LEVEL    low, medium (default), high, xhigh or max: how many data partners are asked, how deep, and
+                    how many confirm each employer. Higher usually costs more per result; never past --max-credits.
   --dry-run         show what would be sent and the estimate; send nothing
   --json            the full answer as JSON          --purpose b2b_outbound|ad_audience|own_customer_enrichment|fraud_check
 
@@ -72,7 +74,7 @@ const OPTIONS = {
   'per-account': { type: 'string' }, 'max-accounts': { type: 'string' }, 'max-credits': { type: 'string' }, purpose: { type: 'string' }, kind: { type: 'string' },
   outcome: { type: 'string' }, field: { type: 'string' }, 'confirmed-only': { type: 'boolean' },
   preview: { type: 'boolean' }, plan: { type: 'string' }, ask: { type: 'string' }, 'min-trust': { type: 'string' }, naics: { type: 'string', multiple: true }, sic: { type: 'string', multiple: true },
-  status: { type: 'string' }, wait: { type: 'boolean' }, format: { type: 'string' }, 'source-cap': { type: 'string' },
+  status: { type: 'string' }, wait: { type: 'boolean' }, format: { type: 'string' }, 'source-cap': { type: 'string' }, effort: { type: 'string' },
   file: { type: 'string', short: 'f' }, out: { type: 'string', short: 'o' }, column: { type: 'string' }, 'limit-rows': { type: 'string' },
   'email-column': { type: 'string' }, 'linkedin-column': { type: 'string' }, 'name-column': { type: 'string' }, 'company-column': { type: 'string' }, 'domain-column': { type: 'string' },
 };
@@ -85,6 +87,12 @@ const num = (v, flag) => {
   return n;
 };
 const many = (v) => (v === undefined ? undefined : (Array.isArray(v) ? v : [v]).flatMap((x) => String(x).split(',')).map((x) => x.trim()).filter(Boolean));
+const effortFlag = (v) => {
+  if (v === undefined) return undefined;
+  const level = String(v).trim().toLowerCase();
+  if (!ops.EFFORT_LEVELS.includes(level)) throw new Usage(`--effort is one of ${ops.EFFORT_LEVELS.join(', ')}, got "${v}"`);
+  return level;
+};
 const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
 const compact = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== ''));
 
@@ -92,7 +100,7 @@ const compact = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v 
 export function toArgs(cmd, args, f) {
   const max_credits = num(f['max-credits'], 'max-credits');
   const who = clean({ email: f.email, linkedin_url: f.linkedin, name: f.name, company_name: f.company, company_domain: f.domain });
-  const common = clean({ purpose: f.purpose, max_credits, preview: f.preview || undefined });
+  const common = clean({ purpose: f.purpose, effort: effortFlag(f.effort), max_credits, preview: f.preview || undefined });
   switch (cmd) {
     case 'validate':
       return { ...common, ...clean({ emails: args.length ? args : undefined, domain: f.domain }) };
@@ -291,6 +299,7 @@ function columnsLine(map, header, rows) {
 
 async function runFile(cmd, client, f, io) {
   const max_credits = num(f['max-credits'], 'max-credits');
+  effortFlag(f.effort);
   const { header, rows, delimiter, map, like } = readList(f);
   const columns = columnsLine(map, header, rows);
   const needCap = (est) => {
@@ -324,7 +333,7 @@ async function runFile(cmd, client, f, io) {
     const repeatCount = cleanedAll.filter((e) => e.ok).length - sendable.length;
     if (dry) return dryOut(`Dry run: ${rows.length} rows, ${emails.length} with an email, ${sendable.length} distinct work addresses to check (not sent: ${repeatCount} repeat${repeatCount === 1 ? '' : 's'}, ${personalCount} personal, ${malformedCount} malformed or disposable). At most ${est.max_credits} credits (${est.arithmetic}). Nothing sent. ${columns}`, { rows: rows.length, to_send: sendable.length, max_credits: est.max_credits });
     if (max_credits === undefined) throw needCap(est);
-    reply = await ops.validate(client, { emails, purpose: f.purpose, max_credits });
+    reply = await ops.validate(client, { emails, purpose: f.purpose, effort: f.effort, max_credits });
     const heldBack = emails.map((e) => cleanEmail(e)).filter((e) => !e.ok);
     if (heldBack.length) reply = { ...reply, summary: `${String(reply.summary ?? '').replace(/ Plus \d+ rejected on this machine without being sent\./, '')} ${heldBack.length} address${heldBack.length === 1 ? ' was' : 'es were'} not sent (${heldBack.filter((e) => /personal/.test(e.reason)).length} personal, ${heldBack.filter((e) => !/personal/.test(e.reason)).length} malformed or disposable): marked rejected.` };
     const by = new Map(reply.results.map((x) => [x.email, x]));
@@ -358,7 +367,7 @@ async function runFile(cmd, client, f, io) {
         capReached = true;
         break;
       }
-      const part = await ops.resolveMany(client, { records: rows.slice(i, i + 500).map((r) => rowIdentifiers(r, map)), kind: f.kind, spend: f.spend, purpose: f.purpose, max_credits: left });
+      const part = await ops.resolveMany(client, { records: rows.slice(i, i + 500).map((r) => rowIdentifiers(r, map)), kind: f.kind, spend: f.spend, purpose: f.purpose, effort: f.effort, max_credits: left });
       out.push(...part.rows.map((x) => ({ ...x, row: x.row + i, repeat_of_row: x.repeat_of_row ? x.repeat_of_row + i : undefined })));
       cost = { quoted_credits: cost.quoted_credits + part.cost.quoted_credits, charged_credits: cost.charged_credits + part.cost.charged_credits };
       if (part.stopped) {
@@ -430,7 +439,7 @@ async function runFile(cmd, client, f, io) {
     if (dry) return dryOut(`Dry run: ${rows.length} rows, ${what || 'nothing'} to enrich. At most ${est.max_credits} credits (${est.arithmetic}). Nothing sent. ${columns}`, { rows: rows.length, to_send: people.length + companies.length, people: people.length, companies: companies.length, max_credits: est.max_credits });
     if (max_credits === undefined) throw needCap(est);
     if (!people.length && !companies.length) throw new Usage('No row has a usable work identifier or company.');
-    reply = await ops.enrich(client, { ...(people.length ? { contacts: people } : {}), ...(companies.length ? { companies } : {}), fields, purpose: f.purpose, max_credits });
+    reply = await ops.enrich(client, { ...(people.length ? { contacts: people } : {}), ...(companies.length ? { companies } : {}), fields, purpose: f.purpose, effort: f.effort, max_credits });
     if (reply.stopped?.error === 'cap_reached') capReached = true;
     else if (reply.stopped) stoppedBy = reply.stopped;
     const personResults = reply.results ?? [];
@@ -735,7 +744,7 @@ export async function main(argv = process.argv.slice(2), io = { out: (s) => cons
     if (f.file) return await runFile(cmd, real, f, io);
     const target = f['dry-run'] ? dryClient(real) : real;
     if (f.plan && f.preview) throw new Usage('--plan runs a preview\'s plan; leave out --preview.');
-    const reply = f.plan ? await ops.runPlan(target, { verb: cmd, plan_id: f.plan, max_credits: num(f['max-credits'], 'max-credits') }) : await OPS[cmd](target, toArgs(cmd, args, f));
+    const reply = f.plan ? await ops.runPlan(target, { verb: cmd, plan_id: f.plan, max_credits: num(f['max-credits'], 'max-credits'), effort: effortFlag(f.effort) }) : await OPS[cmd](target, toArgs(cmd, args, f));
     if (isRun(reply)) {
       // A big or slow ask carries on by itself: say so, show what came first, and how to follow it.
       io.out(f.json ? JSON.stringify(reply, null, 2) : renderRun(cmd, reply, ops.runStatusWords(reply)));

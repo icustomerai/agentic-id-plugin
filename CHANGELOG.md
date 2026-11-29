@@ -3,6 +3,34 @@
 All notable changes to this marketplace and the `agentic-id` plugin (named `onesource` before 0.4.0). Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 0.10.0 - 2026-11-29
+
+Needs the hosted server with effort levels (API schema 1.3.0). Older servers refuse the unknown
+`effort` argument, so release this after that server is live.
+
+### Added
+- **Effort levels.** Every paid tool takes `effort`: `low`, `medium` (the default), `high`,
+  `xhigh` or `max`. It sets how many data partners are asked, how deep, whether results are
+  merged across partners, and how many sources confirm a person's current employer. The skills
+  say when to raise it (the user asks, or a call came back short), to preview the new quote
+  first, and that it never charges past `max_credits`. The card's effort choice is the user's.
+- **Session and weekly credit limits.** The skills explain `limited_by`, the free
+  `usage_limit_reached` refusal with its reset time, runs paused on `usage_limit`, and the
+  limits in the `credits` tool.
+- **`--effort` on the CLI.** Every paid command, file runs and `--plan` take `--effort
+  low|medium|high|xhigh|max`; left out, the server's default (`medium`) applies. A level it does
+  not know exits 1 before anything is sent.
+- **Why a call stopped short.** `stopped_early` codes: `budget_used`, `usage_limit_reached`,
+  `source_budget`.
+
+### Changed
+- Every effort level now has other partners confirm an employer that only one source reported;
+  a person placed elsewhere now is left out and not charged. The skills say so.
+- `runs resume --source-cap` no longer refuses more than $50 on this machine: the server has no
+  fixed run ceiling any more (a run's budget comes from its `max_credits`).
+- The lead-qualification agent keeps the default effort unless the caller agreed to more, and
+  stops on `usage_limit_reached`.
+
 ## 0.9.1 - 2026-11-27
 
 ### Added

@@ -9,6 +9,11 @@ it) and an optional `purpose` (`b2b_outbound` by default; `ad_audience`,
 (`quoted_credits`, `charged_credits`) and a `request_id`. Unknown arguments are refused.
 
 Every paid tool also takes:
+- `effort`: `low`, `medium` (default), `high`, `xhigh` or `max`. How many data partners are asked,
+  how deep, whether results are merged across partners, and how many sources must confirm a
+  person's current employer. Not a price: never charged past `max_credits`, but higher effort
+  usually costs more for the same results. Leave it out unless there is a reason (see "Effort" in
+  `agentic-id-credits`). The answer echoes the `effort` it ran at.
 - `preview: true`: free. What the call would do and the most it could cost (`quote.credits_max`,
   `quote.results_expected`, `quote.runs_as`), with a `plan_id` good for 30 minutes. Nothing is
   delivered or charged. On `discover`, `count_only: true` is the old name and still works.
@@ -16,6 +21,11 @@ Every paid tool also takes:
   arguments. In apps that show the Agentic ID card, the user approves a preview in the card (with
   their own credit cap) and the card runs it. Run a `plan_id` yourself there only when the user
   asks in the chat. See "When the Agentic ID card shows the answer" in `agentic-id-credits`.
+
+When an answer stopped before delivering everything, `stopped_early` says why: `budget_used`
+(`max_credits` ran out), `usage_limit_reached` (the workspace's session or weekly credit limit)
+or `source_budget` (Agentic ID's own safety limit for paid data). `limited_by` (`session` or
+`weekly`) means a credit limit allowed less than `max_credits`, so the call ran on what was left.
 
 A call that is bigger than one answer (more than 25 people, 500 accounts, 1,000 emails or 250
 contacts), or slower than about 10 seconds, carries on as a **run**: the answer has its first
@@ -122,6 +132,9 @@ Agree the budget first (up to 1 credit per row). For a CSV file, use the CLI's
 - Read back `status` (`found`, `none_found`, `not_checked`, `partly_checked`), `people[]` (`id`,
   `name`, `title`, `email`, `level`, `employment`), `excluded` and `rejected`.
 - `not_checked` means a source was down: unknown, not "nobody works there".
+- Came back short, or with many `unconfirmed` people? Ask again with `effort: "high"` (more
+  partners, merged) after showing the user the new quote. `exclude_seen` keeps the people already
+  delivered from being charged again.
 - Former roles, advisors and board seats never count as holding the role.
 - 2 credits per person returned; repeats and IDs the workspace holds are free. Budget
   `limit x 2`.
@@ -271,7 +284,7 @@ anyone reads it; reading its results again never charges again.
 | `run_results` | `run_id`, `after` (from the last answer) | The next results, waiting up to 10 seconds for new ones |
 | `run_export` | `run_id` | A download link for every result as CSV, good for an hour. Anyone with the link can open it: give it only to the user |
 | `run_cancel` | `run_id` | Stops it: nothing more is spent; what was delivered stays delivered and charged |
-| `run_resume` | `run_id`, `max_credits` | Carries on with a paused run. It spends again: only with the user's yes and their number |
+| `run_resume` | `run_id`, `max_credits` | Carries on with a paused run. It spends again: only with the user's yes and their number. A run paused on `usage_limit` can resume only after the limit resets |
 
 What `status` means, in words the user understands:
 
@@ -280,7 +293,7 @@ What `status` means, in words the user understands:
 | `completed` | Everything asked for was delivered |
 | `exhausted` | Finished with fewer than asked: fewer exist that pass the checks. `why_fewer` has the numbers and the reasons |
 | `running` | Still going; more is coming. `waiting` says why nothing is running right now and when it carries on |
-| `paused` | Stopped for now. `reason`: `credits` (the workspace ran out: buy more, then resume), `max_credits` (its own cap: resume with a higher one), `source_cap` (its budget for paid data) |
+| `paused` | Stopped for now. `reason`: `credits` (the workspace ran out: buy more, then resume), `max_credits` (its own cap: resume with a higher one), `usage_limit` (the workspace's session or weekly credit limit: resume after it resets; the `credits` tool says when), `source_cap` (older servers: its budget for paid data) |
 | `cancelled` | It was stopped; what came stays delivered and charged |
 | `failed` | It could not run (`error.code`) |
 

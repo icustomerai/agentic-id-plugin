@@ -64,6 +64,10 @@ Always pass `--json` when you will read the answer yourself.
 
 - `--preview` on any paid command is free: what the call would do and the most it could cost,
   with a plan ID good for 30 minutes. `--plan <id> --max-credits N` runs exactly that plan.
+- `--effort low|medium|high|xhigh|max` on any paid command (the tools' `effort`). Leave it out for
+  the default (`medium`). Raise it only when the user asks or a call came back short; preview at
+  that effort first (`--preview --effort high`), since higher effort usually costs more per result.
+  It never charges past `--max-credits`. A level it does not know exits 1, nothing sent.
   `--count` on discover is the old name for a preview and still works.
 - `discover` takes the request in plain words, as words after `discover` or `--ask "..."`. Always
   preview it first: the answer says how it was read, and lists every reading when it could mean
