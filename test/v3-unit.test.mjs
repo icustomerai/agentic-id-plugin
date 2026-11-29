@@ -610,6 +610,27 @@ test('cli: flags become the same arguments the tools take', async () => {
   assert.deepEqual(p.client.calls[0].body, { contact: { email: 'jane@acme.io' }, fields: ['title', 'work_email'], max_credits: 2 });
 });
 
+test('effort: --effort reaches every paid body, the default is left to the server, a bad level is refused before sending', async () => {
+  const f = await cli(['find', 'acme.io', '--role', 'CTO', '--effort', 'HIGH']);
+  assert.equal(f.client.calls[0].body.effort, 'high');
+  const e = await cli(['enrich', '--domain', 'acme.io', '--effort', 'max']);
+  assert.equal(e.client.calls[0].body.effort, 'max');
+  const d = await cli(['discover', '--country', 'GB', '--title', 'CTO', '--max-credits', '10', '--effort', 'xhigh']);
+  assert.equal(d.client.calls[0].body.effort, 'xhigh');
+  const plain = await cli(['find', 'acme.io', '--role', 'CTO']);
+  assert.equal('effort' in plain.client.calls[0].body, false, 'left to the server default (medium)');
+  const bad = await cli(['find', 'acme.io', '--role', 'CTO', '--effort', 'turbo']);
+  assert.equal(bad.code, 1);
+  assert.equal(bad.client.calls.length, 0, 'nothing sent');
+
+  const c = fake();
+  await ops.validate(c, { emails: ['jane@acme.io'], max_credits: 1, effort: 'low' });
+  assert.equal(c.calls[0].body.effort, 'low');
+  await ops.runPlan(c, { verb: 'find', plan_id: '0b4f5e7a-1c2d-4e3f-8a9b-0c1d2e3f4a5b', max_credits: 10, effort: 'high' });
+  assert.deepEqual(c.calls[1].body, { plan_id: '0b4f5e7a-1c2d-4e3f-8a9b-0c1d2e3f4a5b', max_credits: 10, effort: 'high' });
+  await assert.rejects(ops.find(c, { account: { domain: 'acme.io' }, roles: ['CTO'], effort: 'turbo' }), (err) => err.code === 'request.invalid');
+});
+
 test('unconfirmed people: shown flagged by default, left out with --confirmed-only or include_unconfirmed false', async () => {
   const c = fake();
   await ops.find(c, { account: { domain: 'acme.io' }, roles: ['CTO'], include_unconfirmed: false });
@@ -1263,7 +1284,7 @@ test('cli runs: list, show, results to a CSV, cancel, resume and export, all ove
       const bad = await cli(['runs', 'show', 'not-a-run'], c);
       assert.equal(bad.code, 1);
       assert.equal(seen.length, n, 'nothing sent for a bad ID');
-      assert.equal((await cli(['runs', 'resume', RUN, '--source-cap', '99'], c)).code, 1);
+      assert.equal((await cli(['runs', 'resume', RUN, '--source-cap', 'lots'], c)).code, 1, 'not a number: refused before sending (no fixed ceiling any more)');
       const missing = await cli(['runs', 'show', RUN.replace(/^9/, '1')], c);
       assert.equal(missing.code, 4);
       assert.match(missing.err, /run\.not_found[\s\S]*agentic-id runs/);

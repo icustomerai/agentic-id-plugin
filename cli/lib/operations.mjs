@@ -27,6 +27,15 @@ export class LocalRefusal extends AgenticIdError {
 const compact = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && !(Array.isArray(v) && v.length === 0) && !(v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0)));
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const ID_RE = /^ic-[A-Za-z0-9]{6,40}$/;
+/** How hard a paid call works (the server's effort levels). Not a price: never past max_credits. */
+export const EFFORT_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'];
+export function effortOf(effort) {
+  if (effort === undefined || effort === null || effort === '') return undefined;
+  const level = String(effort).trim().toLowerCase();
+  if (!EFFORT_LEVELS.includes(level)) throw new LocalRefusal('request.invalid', `effort must be one of ${EFFORT_LEVELS.join(', ')}; got "${String(effort).slice(0, 20)}".`, 'Leave it out for the default (medium), or pick one of those levels.');
+  return level;
+}
+
 const PLAN_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const RUN_ID_RE = PLAN_RE;
 /** The most results one search may aim for, and the most rows one call may send, when the call carries on as a run. */
@@ -82,7 +91,7 @@ export async function validate(client, args = {}) {
   }
   if (args.preview === true) {
     if (send.length > RUN_MAX_ROWS) throw new LocalRefusal('request.invalid', `${send.length} addresses in one preview; the most is ${RUN_MAX_ROWS}.`, 'Preview a part of the list.');
-    return withNotes(await client.validate(compact({ emails: send, domain, preview: true, purpose: args.purpose, max_credits: args.max_credits })), notes);
+    return withNotes(await client.validate(compact({ emails: send, domain, preview: true, purpose: args.purpose, effort: effortOf(args.effort), max_credits: args.max_credits })), notes);
   }
   const cap = capFor('validate', { emails: send, max_credits: args.max_credits });
   let cost = { quoted_credits: 0, charged_credits: 0 };
@@ -106,7 +115,7 @@ export async function validate(client, args = {}) {
     const batch = rest.slice(0, Math.min(1000, left === undefined ? 1000 : left));
     let r;
     try {
-      r = await settle(client, await client.validate(compact({ emails: batch, domain: calls === 0 ? domain : undefined, purpose: args.purpose, max_credits: left })));
+      r = await settle(client, await client.validate(compact({ emails: batch, domain: calls === 0 ? domain : undefined, purpose: args.purpose, effort: effortOf(args.effort), max_credits: left })));
     } catch (e) {
       // The first call failing means nothing was done: the error is the answer. A later one keeps
       // what earlier batches already paid for, and says why it stopped.
@@ -157,7 +166,7 @@ export async function resolve(client, args = {}) {
   const all = [...notes, ...dropped.map((d) => `${d.field} was not sent (${d.reason})`)];
   if (empty) throw new LocalRefusal('nothing_to_resolve', dropped.length ? `Nothing usable to resolve: ${dropped.map((d) => `${d.field} (${d.reason})`).join(', ')}.` : 'Nothing to resolve: give a work email, a LinkedIn profile URL, a name with a company, or a company domain.', 'Agentic ID is B2B only. Send a work identifier, not a personal email or a phone number.', { dropped });
   if (identifiers.name && !identifiers.email && !identifiers.linkedin_url && !identifiers.company_domain && !identifiers.company_name) throw new LocalRefusal('name_alone', 'A name on its own cannot be resolved: many people share it.', 'Add the company (name or domain), a work email or a LinkedIn profile URL.');
-  const body = compact({ identifiers, kind: args.kind, spend: args.spend === true ? true : undefined, preview: args.preview === true ? true : undefined, purpose: args.purpose, max_credits: capFor('resolve', args) });
+  const body = compact({ identifiers, kind: args.kind, spend: args.spend === true ? true : undefined, preview: args.preview === true ? true : undefined, purpose: args.purpose, effort: effortOf(args.effort), max_credits: capFor('resolve', args) });
   return withNotes(await settle(client, await client.resolve(body)), all);
 }
 
@@ -198,7 +207,7 @@ export async function resolveMany(client, args = {}, { concurrency = 4 } = {}) {
       }
       inFlight += 1;
       try {
-        const a = await settle(client, await client.resolve(compact({ identifiers: r.identifiers, kind: args.kind, spend: args.spend === true ? true : undefined, purpose: args.purpose, max_credits: 1 })));
+        const a = await settle(client, await client.resolve(compact({ identifiers: r.identifiers, kind: args.kind, spend: args.spend === true ? true : undefined, purpose: args.purpose, effort: effortOf(args.effort), max_credits: 1 })));
         cost = sumCost(cost, a.cost);
         answers.set(r.key, compact({ id: a.id, outcome: a.outcome, matched_on: a.matched_on, confidence: a.confidence, reason: a.reason }));
       } catch (e) {
@@ -329,14 +338,14 @@ export async function enrich(client, args = {}) {
   if (args.preview === true) {
     if (companies.length) throw new LocalRefusal('request.invalid', 'A preview takes one contact, a list of contacts, or one company.', 'For a file, use --dry-run: it prices every row on this machine.');
     if (contacts.length > RUN_MAX_ROWS) throw new LocalRefusal('request.invalid', `${contacts.length} contacts in one preview; the most is ${RUN_MAX_ROWS}.`, 'Preview a part of the list.');
-    return withNotes(await client.enrich(compact({ ...(contacts.length === 1 && !args.contacts ? { contact: contacts[0] } : { contacts }), company, fields: contacts.length ? (company ? fields : personFields) : companyFields, preview: true, purpose: args.purpose, max_credits: args.max_credits })), notes);
+    return withNotes(await client.enrich(compact({ ...(contacts.length === 1 && !args.contacts ? { contact: contacts[0] } : { contacts }), company, fields: contacts.length ? (company ? fields : personFields) : companyFields, preview: true, purpose: args.purpose, effort: effortOf(args.effort), max_credits: args.max_credits })), notes);
   }
   const cap = capFor('enrich', { contacts, company, companies, fields, max_credits: args.max_credits });
   const est = estimate('enrich', { contacts, company, companies, fields });
 
   // The usual case: one call, inside the cap. The answer is passed on as it came.
   if (!companies.length && contacts.length <= 100 && cap >= est.max_credits) {
-    const r = await settle(client, await client.enrich(compact({ ...(contacts.length === 1 && !args.contacts ? { contact: contacts[0] } : { contacts }), company, fields: contacts.length ? (company ? fields : personFields) : companyFields, purpose: args.purpose, max_credits: cap })));
+    const r = await settle(client, await client.enrich(compact({ ...(contacts.length === 1 && !args.contacts ? { contact: contacts[0] } : { contacts }), company, fields: contacts.length ? (company ? fields : personFields) : companyFields, purpose: args.purpose, effort: effortOf(args.effort), max_credits: cap })));
     return withNotes(r, notes);
   }
 
@@ -357,7 +366,7 @@ export async function enrich(client, args = {}) {
     }
     let r;
     try {
-      r = await settle(client, await client.enrich(compact({ contacts: contacts.slice(i, i + size), company: sentCompany ? undefined : company, fields: company && !sentCompany ? fields : personFields, purpose: args.purpose, max_credits: cap - cost.charged_credits })));
+      r = await settle(client, await client.enrich(compact({ contacts: contacts.slice(i, i + size), company: sentCompany ? undefined : company, fields: company && !sentCompany ? fields : personFields, purpose: args.purpose, effort: effortOf(args.effort), max_credits: cap - cost.charged_credits })));
     } catch (e) {
       if (!(e instanceof AgenticIdError) || requestIds.length === 0) throw e;
       stopped = { ...e.toJSON(), message: `stopped after ${i} of ${contacts.length} contacts: ${e.detail}` };
@@ -397,7 +406,7 @@ export async function enrich(client, args = {}) {
         next += 1;
         inFlight += 1;
         try {
-          const r = await settle(client, await client.enrich(compact({ company: companies[k], fields: companyFields, purpose: args.purpose, max_credits: 1 })));
+          const r = await settle(client, await client.enrich(compact({ company: companies[k], fields: companyFields, purpose: args.purpose, effort: effortOf(args.effort), max_credits: 1 })));
           cost = sumCost(cost, r.cost);
           requestIds.push(r.request_id);
           sourceDown ||= r.source_unavailable === true;
@@ -463,7 +472,7 @@ export async function find(client, args = {}) {
   const limit = Math.min(Math.max(Number.isFinite(Number(args.limit)) ? Math.trunc(Number(args.limit)) : 5, 1), RUN_MAX_TARGET);
   if (args.limit > RUN_MAX_TARGET) notes.push(`limit lowered to ${RUN_MAX_TARGET.toLocaleString('en-US')}, the most one search aims for`);
   const preview = args.preview === true;
-  const body = compact({ account: compact({ id, domain }), roles, seniority, countries: args.countries ? cleanList(args.countries, cleanCountry) : undefined, limit, exclude_seen: args.exclude_seen, include_unconfirmed: typeof args.include_unconfirmed === 'boolean' ? args.include_unconfirmed : undefined, preview: preview || undefined, purpose: args.purpose, max_credits: capFor('find', { limit, max_credits: args.max_credits, preview }) });
+  const body = compact({ account: compact({ id, domain }), roles, seniority, countries: args.countries ? cleanList(args.countries, cleanCountry) : undefined, limit, exclude_seen: args.exclude_seen, include_unconfirmed: typeof args.include_unconfirmed === 'boolean' ? args.include_unconfirmed : undefined, preview: preview || undefined, purpose: args.purpose, effort: effortOf(args.effort), max_credits: capFor('find', { limit, max_credits: args.max_credits, preview }) });
   return withNotes(await client.find(body), notes);
 }
 
@@ -523,7 +532,7 @@ export async function discover(client, args = {}) {
     if (e instanceof LocalRefusal && e.code === 'cap_required') e.fix = 'Run it once with preview: true (free; count_only is the old name; in the CLI --preview) to see how many match and what it could cost, agree a budget with the user, then call again with max_credits.';
     throw e;
   }
-  const body = compact({ ask, account_filters, contact_filters: hasContact ? contact_filters : undefined, max_accounts: args.max_accounts, exclude_seen: args.exclude_seen, min_trust: minTrust(args.min_trust), count_only: count_only || undefined, preview: preview || undefined, purpose: args.purpose, max_credits: free ? args.max_credits : cap });
+  const body = compact({ ask, account_filters, contact_filters: hasContact ? contact_filters : undefined, max_accounts: args.max_accounts, exclude_seen: args.exclude_seen, min_trust: minTrust(args.min_trust), count_only: count_only || undefined, preview: preview || undefined, purpose: args.purpose, effort: effortOf(args.effort), max_credits: free ? args.max_credits : cap });
   if (!body.account_filters && !ask) body.account_filters = {};
   return withNotes(await client.discover(body), notes);
 }
@@ -547,7 +556,7 @@ export async function lookalike(client, args = {}) {
     seeds.length = 50;
   }
   if (seeds.length < 3) notes.push('fewer than 3 seeds: the shared profile is thin, so check `profile` before trusting the list');
-  const body = compact({ seeds, max_accounts: args.max_accounts, exclude_seen: args.exclude_seen, min_trust: minTrust(args.min_trust), preview: args.preview === true ? true : undefined, purpose: args.purpose, max_credits: capFor('lookalike', args) });
+  const body = compact({ seeds, max_accounts: args.max_accounts, exclude_seen: args.exclude_seen, min_trust: minTrust(args.min_trust), preview: args.preview === true ? true : undefined, purpose: args.purpose, effort: effortOf(args.effort), max_credits: capFor('lookalike', args) });
   return withNotes(await client.lookalike(body), notes);
 }
 
@@ -564,7 +573,7 @@ export async function runPlan(client, args = {}) {
   const planId = typeof args.plan_id === 'string' ? args.plan_id.trim() : '';
   if (!PLAN_RE.test(planId)) throw new LocalRefusal('plan.not_found', `"${planId.slice(0, 40)}" is not a plan ID.`, 'A plan ID comes from a preview (--preview, or preview: true). Preview again for a new one.');
   if (!Number.isInteger(args.max_credits) || args.max_credits < 0) throw new LocalRefusal('cap_required', 'Running a plan needs max_credits: the preview said the most it could cost (credits_max).', 'Agree a budget with the user, then run the plan again with max_credits set to it.');
-  const r = await client[verb]({ plan_id: planId, max_credits: args.max_credits });
+  const r = await client[verb](compact({ plan_id: planId, max_credits: args.max_credits, effort: effortOf(args.effort) }));
   // Lists are followed to their end like any other call; a search's run is shown as a run.
   return ['validate', 'resolve', 'enrich'].includes(verb) ? settle(client, r) : r;
 }
@@ -633,7 +642,7 @@ export async function runResume(client, args = {}) {
   const id = needRunId(args.id);
   if (args.max_credits !== undefined && (!Number.isInteger(args.max_credits) || args.max_credits < 0)) throw new LocalRefusal('request.invalid', 'max_credits must be a whole number, 0 or more.', 'Give the new cap for the whole run, as a whole number of credits.');
   const cap = args.source_spend_cap_usd;
-  if (cap !== undefined && (!Number.isFinite(cap) || cap < 0 || cap > 50)) throw new LocalRefusal('request.invalid', 'The paid-data budget is 0 to 50 USD.', 'Leave it out to give the run the same budget again.');
+  if (cap !== undefined && (!Number.isFinite(cap) || cap < 0)) throw new LocalRefusal('request.invalid', 'The paid-data budget is a number of USD, 0 or more.', 'Leave it out: the run\'s budget comes from its max_credits.');
   const r = await client.resumeRun(id, compact({ max_credits: args.max_credits, source_spend_cap_usd: cap }));
   return { ...r, summary: runStatusWords(r) };
 }

@@ -93,9 +93,16 @@ Nothing on the user's machine checks the spend for you any more: these rules are
    contacts, or a call slower than about 10 seconds, answers with its first results, a `run_id`
    and a `status`. Say it is still going and how many came so far; read more with `run_results`
    (free) and stop it with `run_cancel` if the user asks. `exhausted` means fewer exist than asked
-   (`why_fewer` says why), `paused` means credits or a cap ran out (`reason`): ask before
-   `run_resume`, since resuming spends again.
-8. **Stop on money errors.** `credits.insufficient` means stop and ask; do not retry. If the user
+   (`why_fewer` says why), `paused` means credits, a cap or a credit limit ran out (`reason`):
+   ask before `run_resume`, since resuming spends again.
+8. **Effort is the default unless there is a reason.** `effort` (`low` to `max`, default
+   `medium`) sets how many data partners are asked and how many confirm an employer. Raise it
+   only when the user asks or a call came back short, say so, and preview the new quote first:
+   higher effort usually costs more for the same results, never past `max_credits`. See
+   "Effort" in `agentic-id-credits`.
+9. **Stop on money errors.** `credits.insufficient` means stop and ask; do not retry.
+   `usage_limit_reached` means the workspace's session or weekly credit limit is used up: say
+   when it frees up (`resets_at`), and do not retry before then. If the user
    wants more credits, `topup` returns a link to a secure payment page: give them the link, never
    say the payment happened, and check the balance with `credits` once they say they paid.
 
@@ -137,4 +144,7 @@ Errors carry a code, a message and usually a `fix`. Follow `fix`. The full table
   Say so in one line and what was charged. Never name the data source, and do not loop.
 - `partial: true`: the run stopped before the end (cap or error). Report what was done and what was
   not; it is not finished.
+- `stopped_early` on an answer: `budget_used` (`max_credits` ran out: offer a higher cap, with the
+  user's number), `usage_limit_reached` (a workspace credit limit), `source_budget` (Agentic ID's
+  own safety limit; try later). `limited_by` means a credit limit allowed less than `max_credits`.
 - `request.invalid`: fix the fields in `issues`.

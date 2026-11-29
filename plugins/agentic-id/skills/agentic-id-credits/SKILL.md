@@ -1,6 +1,6 @@
 ---
 name: agentic-id-credits
-description: Estimate and control Agentic ID credit spend - what each tool costs, how to work out the most a call can cost and get a free count before buying, how to size max_credits, and how to read quoted_credits versus charged_credits afterwards. Use before any paid Agentic ID call that touches more than a handful of records, and whenever the user asks "how much will this cost", "how many credits do I have", "how many credits did that use", "why was I charged", "why was that free", "set a budget" or "buy more credits".
+description: Estimate and control Agentic ID credit spend - what each tool costs, how to work out the most a call can cost and get a free count before buying, how to size max_credits, which effort level to use, and how to read quoted_credits versus charged_credits afterwards. Use before any paid Agentic ID call that touches more than a handful of records, and whenever the user asks "how much will this cost", "how many credits do I have", "how many credits did that use", "why was I charged", "why was that free", "set a budget", "search harder", "why did it stop" or "buy more credits".
 ---
 
 # Agentic ID credits
@@ -41,6 +41,8 @@ what it charged.
   to in the chat. Otherwise the plan could run twice.
 - When the card reports a run, add what it charged to your running total. Do not call the tool
   again to confirm.
+- The card also has an effort choice (low to max, see "Effort" below). What the user picks
+  there is their choice for that plan; do not second-guess it.
 - The caps still apply. The user's cap in the card is their budget for that plan. If they ask you
   in the chat to run it, the rules below apply as usual (a number in their own words above 10
   credits).
@@ -84,6 +86,35 @@ tighten the filters, not raise the budget.
 - `credits.insufficient`: the wallet cannot cover it. Stop; do not retry. Offer to buy credits
   (below).
 
+## Effort: how hard a call works
+
+Every paid tool takes `effort`: `low`, `medium` (the default), `high`, `xhigh` or `max`. It sets
+how many data partners are asked, how deep each search goes, whether results are merged across
+partners, and how many independent sources must confirm a person's current employer. It matters
+most for `find`, `enrich` and `discover` with people.
+
+| Effort | When to use it |
+| --- | --- |
+| `low` | A quick, cheap first look; fewer partners asked |
+| `medium` | The default. Leave it out unless there is a reason |
+| `high` | `find` came back short, or with many `unconfirmed` people; results are merged across partners |
+| `xhigh` | A hard-to-find role or a small or regional company, where `high` still came back short |
+| `max` | The user wants every source tried and each employer confirmed by up to three sources |
+
+- **Effort is not a price, and it never raises the cap.** The call is still never charged past
+  `max_credits`, and only for what is delivered. But a higher effort asks more partners, so the
+  same results usually cost more credits. Preview at the effort you mean to run (`effort` with
+  `preview: true`) and show that quote.
+- **Start at the default.** Raise effort only when the user asks ("search harder", "try every
+  source") or after a call came back short. Say what you are changing: "That found 2 of 5. I can
+  ask more partners (effort high), at most 10 credits. Go ahead?" Never raise it silently, and
+  never raise it just to spend a budget.
+- **Every effort checks the employer.** Some partners answer from an old copy of a profile and name
+  a past employer. When one source alone places a person at a company, Agentic ID asks other
+  partners where they work now; if one names another current employer, that person is left out
+  and not charged. Higher effort asks more partners to confirm.
+- The answer echoes the `effort` it ran at. Repeat it when you report a raised effort.
+
 ## 4. Read back: quoted vs charged
 
 - `quoted_credits`: the most the call could have cost (the hold), never above `max_credits`.
@@ -94,6 +125,31 @@ Always state the charged figure, and why it differs from the quote when it does:
 
 `excluded` and the per-row notes in the answer explain most differences.
 
+When a call stopped before delivering everything, `stopped_early` says why:
+
+- `budget_used`: `max_credits` could not pay for more. Say what came and offer to ask again with
+  a higher cap, a number from the user.
+- `usage_limit_reached`: the workspace hit its session or weekly credit limit (below). Do not
+  retry; say when it frees up.
+- `source_budget`: Agentic ID's own safety limit for paid data. Rare; try again later.
+
+Nothing is charged for what was not delivered in any of these.
+
+## Session and weekly credit limits
+
+A workspace can have a rolling **session** limit (credits per few hours) and a **weekly** limit.
+They protect the wallet from a runaway job; most workspaces have none.
+
+- A call is held to what is left of both. When that is less than its `max_credits`, the call runs
+  on what is left and the answer says `limited_by` (`session` or `weekly`). Say so: "The weekly
+  credit limit allowed 12 of your 40 credits, so this found 6 people."
+- When nothing is left, the call is refused free (`usage_limit_reached`, with `limit` and
+  `resets_at`), and a run pauses (`reason: "usage_limit"`). Tell the user when it frees up. Do not
+  retry before then, and do not split the call to get around it. A paused run can be resumed after
+  the reset, with the user's yes.
+- The `credits` tool shows each limit, what is used, what is left and when it resets.
+- The limits are set by the workspace owner with iCustomer, not through the tools.
+
 ## Keeping a running total
 
 Over a session, keep your own running total of `charged_credits` and say it when the user asks or
@@ -103,8 +159,9 @@ and cap the call at no more than that. When the budget is spent, stop and ask.
 ## Balance and history
 
 - Call the `credits` tool (free). It is the billing record: credits available and held by calls
-  still running, spend today (UTC) and in the last 30 days by tool, and the latest grants and
-  charges with the IDs they were for. `limit` (0-200, default 20) sets how many recent items.
+  still running, spend today (UTC) and in the last 30 days by tool, the latest grants and
+  charges with the IDs they were for, and the session and weekly limits when the workspace has
+  them (`usage`). `limit` (0-200, default 20) sets how many recent items.
   Use it for "how many credits do I have", "what did I spend" and "what was that charge for".
 - Lead with its first line (what is available), then what the user asked about. Report
   `available`, not `balance`: held credits belong to calls still running.
