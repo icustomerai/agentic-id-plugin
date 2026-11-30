@@ -412,6 +412,20 @@ for (const file of fetchScan) {
   });
 }
 
+// Business contacts without sources, basis and opt-out: the tools return named people's work
+// contact channels, so the plugin README must state where the data comes from, the legal basis,
+// and how a listed person is removed (an e-mail or form address; a privacy-policy link alone does
+// not count).
+if (readme) {
+  const text = read(readme);
+  const missing = [
+    [/data partners?/i.test(text) && /\bsources?\b/i.test(text), 'data sources'],
+    [/legitimate interests?|legal basis/i.test(text), 'legal basis'],
+    [/opt[ -]?out/i.test(text) && /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|https:\/\/\S+\/(privacy|opt-?out)\S*/i.test(text), 'opt-out with an e-mail or form address'],
+  ].filter(([ok]) => !ok).map(([, what]) => what);
+  if (missing.length) add('BLOCK', 'README must state data sources, legal basis and opt-out for business contacts', `${rel(readme)} is missing: ${missing.join(', ')}`);
+}
+
 // ---------------------------------------------------------------------------------------------
 // Rules for an organization that is not Verified: nothing may run on the user's computer.
 
