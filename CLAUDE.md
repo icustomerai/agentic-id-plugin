@@ -60,9 +60,12 @@ change is done; a failure there is a failure, not a warning to explain away.
 7. **Sources, legal basis and opt-out stay in the plugin README.** The tools return named people's
    work contacts, so the directory requires all three ("Business contacts without sources, basis and
    opt-out"). Keep the section "Where values come from, and how to opt out": licensed data partners
-   and oGraph, legitimate interests, and opt-out at privacy@icustomer.ai. A privacy-policy link alone
-   is not enough. Wording changes to that section need the founders' sign-off. Agentic ID is an
-   identity registry, not a data vendor; say so, and never describe it as selling data.
+   and the oGraph Data Cooperative, legitimate interests, and opt-out at privacy@icustomer.ai. A
+   privacy-policy link alone is not enough. Wording changes to that section need the founders'
+   sign-off. Agentic ID is an identity registry, not a data vendor; say so, and never describe it as
+   selling data. On an opt-out the Agentic ID stays as a bare identifier and the data behind it is
+   erased; never say the ID is deleted. The plugin is B2B: consumer and agent identity are described
+   only as coming next and consent-gated.
 8. Paths in manifests start with `./` (or are plain relative), stay inside the plugin, never `..`.
 
 Listing-only keys are fine: `privacyPolicyUrl` in the Claude manifest is read by the directory and
@@ -77,7 +80,7 @@ finding never comes back.
 
 ## Copy
 
-The plugin, READMEs and docs are public. The first-party graph is **oGraph**; the upstream router is
+The plugin, READMEs and docs are public. oGraph is the **oGraph Data Cooperative**; the upstream router is
 the **Data Aggregator** and providers are "data partners". OneSource, Jev and Decision OS are internal
 names and never appear here. Provider names in tool answers (`said_by`, `source`) are a feature; keep
 them.
