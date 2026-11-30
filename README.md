@@ -96,7 +96,7 @@ The domain, ID and numbers above are an illustration. Every real answer carries 
 
 The plugin is Markdown and a pointer to the hosted server: it needs no Node.js and installs nothing. Until this repository is public, installing needs git access to the iCustomer GitHub organisation (`gh auth login`, then `gh auth setup-git`); without it, `marketplace add` fails with a git error. The marketplace is named `agentic-id`, so it never clashes with another iCustomer marketplace such as Growth Brain's.
 
-Using Codex, Cursor, Hermes, Pi or another agent? See [docs/agents.md](docs/agents.md).
+The same folder is also a Codex plugin (root `plugin.json` and `mcp.json`, listed in `.agents/plugins/marketplace.json`) and a Cursor plugin (`.cursor-plugin/`). Using Hermes, Pi or another agent? See [docs/agents.md](docs/agents.md).
 
 ## Choose your integration
 
@@ -182,7 +182,7 @@ npm install -g agentic-id
 agentic-id --version
 ```
 
-Update with `npm install -g agentic-id@latest`. Remove with `npm uninstall -g agentic-id`. To run it once without installing: `npx agentic-id doctor`.
+Update with `npm install -g agentic-id@latest`. Remove with `npm uninstall -g agentic-id`.
 
 The Claude Code plugin does not bundle the command. With both installed, the plugin's skills use the CLI for CSV files, credits and estimates, and Claude Code asks you before each command it runs. From a checkout of this repository, run `cli/agentic-id`.
 
@@ -251,7 +251,7 @@ agentic-id resolve  --file leads.checked.csv --max-credits 500 --out leads.clean
 ```bash
 curl -s https://agenticid.icustomer.ai/v1/resolve \
   -H "Authorization: Bearer $AGENTIC_ID_API_KEY" -H "content-type: application/json" \
-  -H "Idempotency-Key: $(uuidgen)" \
+  -H "Idempotency-Key: <a new UUID per request>" \
   -d '{"identifiers":{"company_domain":"hubspot.com"},"max_credits":1}'
 ```
 

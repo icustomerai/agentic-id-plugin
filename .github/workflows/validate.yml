@@ -1,0 +1,22 @@
+# Runs the plugin checks on every push and pull request, so a change that the Claude plugin
+# directory, Codex or Cursor would refuse fails here first. No network calls, no credits, no secrets.
+name: Validate plugin
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Directory, hosts, evals and unit tests
+        run: bash test/validate.sh

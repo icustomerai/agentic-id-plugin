@@ -362,6 +362,57 @@ for (const file of componentFiles) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Findings the portal reported that the checks above did not cover (portal of 2026-11-30).
+
+// UNKNOWN_KEY: keys Claude Code reads, plus listing-only keys the directory reads.
+const CLAUDE_KEYS = new Set(['$schema', 'name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords',
+  'displayName', 'commands', 'agents', 'skills', 'hooks', 'mcpServers', 'lspServers', 'outputStyles', 'userConfig', 'channels', 'dependencies', 'experimental']);
+const LISTING_ONLY_KEYS = new Set(['privacyPolicyUrl', 'termsOfServiceUrl', 'supportUrl']);
+for (const key of Object.keys(manifest)) {
+  if (LISTING_ONLY_KEYS.has(key)) add('NOTE', 'Listing-only key: the directory reads it, Claude Code ignores it (UNKNOWN_KEY, no action)', key);
+  else if (!CLAUDE_KEYS.has(key)) add('WARN', 'Unknown key in plugin.json: check its spelling against the plugins reference (UNKNOWN_KEY)', key);
+}
+
+// NAME_CONFUSABLE: the portal compares against every listing; we only know the ones it reported.
+// "agentic-id" is our product name and is kept on appeal (decision of 2026-11-30, see CLAUDE.md).
+const NAME_ON_APPEAL = 'agentic-id';
+const KNOWN_NEAR_NAMES = ['agent-grid', 'agentic-ui', 'agenticpm', 'agenticsis'];
+const distance = (a, b) => {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+};
+const near = KNOWN_NEAR_NAMES.filter((n) => distance(name.toLowerCase(), n) <= 2);
+if (near.length) add(name === NAME_ON_APPEAL ? 'NOTE' : 'HOLD', name === NAME_ON_APPEAL ? 'Name is close to other listings; kept on appeal (NAME_CONFUSABLE)' : 'Name is close to other listings (NAME_CONFUSABLE)', near.join(', '));
+
+// MCP_TOOL_NAME_CLAUDE_CODE_ONLY: mcp__plugin_<plugin>_<server>__<tool> exists only in Claude Code.
+// Skills, agents and commands name tools by their short name. evals/ is for `claude plugin eval` only.
+for (const file of files.filter((f) => /\/(agents|commands|skills)\//.test(f) && f.endsWith('.md'))) {
+  read(file).split('\n').forEach((line, i) => {
+    if (/\bmcp__[A-Za-z0-9_-]+__/.test(line)) add('BLOCK', 'Claude Code-only MCP tool name; name the tool by its short name, and in an agent leave `tools` out (MCP_TOOL_NAME_CLAUDE_CODE_ONLY)', `${rel(file)}:${i + 1}`);
+  });
+}
+
+// RUNTIME_FETCH_EXEC: text that downloads code and runs it. The portal scans every text file it
+// fetches, the repository README included, not only the plugin folder.
+const FETCH_EXEC = [
+  /\b(curl|wget)\b[^\n]*\|\s*(sudo\s+)?(ba|z|da)?sh\b/,
+  /\b(ba|z)?sh\s+(-c\s+)?["']?\$?<?\(\s*(curl|wget)\b/,
+  /\b(iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^\n]*\|\s*iex\b/i,
+  /\b(npx|bunx|uvx)\s+(-y\s+)?[A-Za-z@]/,
+  /\b(pnpm|yarn)\s+dlx\b/,
+  /\bpipx\s+run\b/,
+  /\b(curl|wget)\b[^\n]*\$\(/,
+];
+const fetchScan = files.filter((f) => /\.(md|markdown|txt|json|ya?ml)$/i.test(f)).concat([join(ROOT, 'README.md')]).filter((f, i, a) => existsSync(f) && a.indexOf(f) === i);
+for (const file of fetchScan) {
+  read(file).split('\n').forEach((line, i) => {
+    if (FETCH_EXEC.some((re) => re.test(line))) add('BLOCK', 'Download-and-execute text; link to install instructions instead (RUNTIME_FETCH_EXEC)', `${relative(ROOT, file)}:${i + 1}`);
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
 // Rules for an organization that is not Verified: nothing may run on the user's computer.
 
 if (!verified) {

@@ -38,10 +38,12 @@ arguments. Unknown arguments are refused, not ignored.
 
 ## Hosted tools, and the optional CLI
 
-- The tools come from iCustomer's hosted Agentic ID server. In Claude Code they are named
-  `mcp__plugin_agentic-id_agentic-id__validate` and so on. Nothing runs on the user's computer.
-- If the tools are missing or answer that the user is not signed in: tell the user to type
-  `/mcp`, select `plugin:agentic-id:agentic-id` and choose **Authenticate**. Sign-in happens in
+- The tools come from iCustomer's hosted Agentic ID MCP server, named `validate`, `resolve` and so
+  on. Each host adds its own prefix for the server, so match the tool by that last part of its
+  name. Nothing runs on the user's computer.
+- If the tools are missing or answer that the user is not signed in: in Claude Code, tell the user
+  to type `/mcp`, select `plugin:agentic-id:agentic-id` and choose **Authenticate**; in another
+  host, to sign in to the `agentic-id` MCP server the way that host does it. Sign-in happens in
   the browser with their iCustomer account. You cannot start it yourself.
 - The hosted server has no tool for cost estimates or for whole CSV files. For those, use the `agentic-id` command if it is installed: check with
   `agentic-id --version` (Claude Code asks the user before each command). Its commands are in
