@@ -16,6 +16,24 @@ One remote MCP server, run by iCustomer: `https://agenticid.icustomer.ai/mcp` (S
 HTTP). You sign in to it with your iCustomer account (OAuth, in your browser). The plugin has no
 local server, no hooks, no scripts and no bundled command-line tool.
 
+## Where values come from, and how to opt out
+
+Agentic ID is an identity registry, not a data vendor: it keeps a signed ledger of stable IDs and
+the evidence behind each match. It does not sell lists.
+
+- **Sources.** Values come from licensed data partners, through our Data Aggregator, and from
+  oGraph, our partnered graph. Every value names the partner that supplied it (`said_by`,
+  `source`). Mailbox checks are made directly. The data partners license the attributes they
+  supply.
+- **Legal basis.** Person records are US work identities only; personal emails and phones are
+  refused. Every call must declare a business purpose (`b2b_outbound`, `ad_audience`,
+  `own_customer_enrichment`, `fraud_check`), and calls without one are refused. iCustomer
+  processes these values as a registry for that declared business-to-business purpose, under
+  legitimate interests. Contact values are masked unless the caller's key may read them.
+- **Opt out.** Anyone can see, delete or opt out of their Agentic ID by emailing
+  privacy@icustomer.ai. An opt-out tombstones the ID in the ledger, hides it from every workspace
+  and passes the request on to the data partners, with a receipt.
+
 ## What you get
 
 | Tool | What it answers | Credits |
