@@ -16,6 +16,32 @@ One remote MCP server, run by iCustomer: `https://agenticid.icustomer.ai/mcp` (S
 HTTP). You sign in to it with your iCustomer account (OAuth, in your browser). The plugin has no
 local server, no hooks, no scripts and no bundled command-line tool.
 
+## Where values come from, and how to opt out
+
+Agentic ID is an identity registry, not a data vendor. It keeps a signed ledger of stable IDs and
+the evidence behind each match. It does not sell lists.
+
+- **Sources.** Values come from 100+ licensed data partners, through our Data Aggregator, and from
+  the oGraph Data Cooperative, under a data processing agreement. Each value records the source
+  it came from (`said_by`, `source`). Agentic ID runs mailbox checks directly.
+- **Legal basis.** Person records are US work identities only. Personal email addresses are
+  refused. Every call runs under a declared business purpose (`b2b_outbound` by default, or
+  `ad_audience`, `own_customer_enrichment`, `fraud_check`), and a purpose the workspace is not
+  approved for is refused. iCustomer processes work-contact values for that purpose under
+  legitimate interests. Each value keeps the usage terms of the source it came from and is
+  returned only for the purposes those terms allow. Phone numbers and profile links are masked
+  unless the caller's key is allowed to read them.
+- **Opt out.** Anyone can email privacy@icustomer.ai to ask what Agentic ID holds about them, have
+  it erased, or opt out, under the privacy laws that apply to them, such as CCPA/CPRA and GDPR.
+  The Agentic ID itself stays as an identifier with no data attached, so the opt-out remains in
+  force. The data behind it is erased and hidden from every workspace, the erasure is recorded in
+  the ledger, and the request is passed to the data partners that supplied it. The requester gets
+  a receipt.
+
+**Coming next, consent-gated.** Consumer identity and agent identity: linking a person's shopping
+agents, AI assistants, wallets and social handles to their Agentic ID, only with that person's
+consent. Not available in this plugin today.
+
 ## What you get
 
 | Tool | What it answers | Credits |
@@ -106,8 +132,7 @@ personal phone numbers. The server also refuses personal and disposable addresse
 charging for them.
 
 The results come back into your Claude conversation. Handle them under your organisation's data
-policy. Contact values such as emails may come back masked, depending on what your workspace may
-read.
+policy. Phone numbers and profile links come back masked unless your workspace may read them.
 
 **On your computer.** The plugin stores nothing and runs no programs. Claude Code keeps the
 sign-in for the hosted server, as it does for any remote MCP server.

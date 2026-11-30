@@ -6,7 +6,7 @@
     {
       "name": "agentic-id",
       "source": "plugins/agentic-id",
-      "description": "Resolve any person or company to one stable ID, with the evidence behind the match, then enrich, find, discover and validate. Connects to the hosted Agentic ID server.",
+      "description": "Resolve B2B people and companies to one stable ID, with the evidence behind the match, then enrich, find, discover and validate. Connects to the hosted Agentic ID server.",
       "version": "0.10.0",
       "category": "sales"
     }

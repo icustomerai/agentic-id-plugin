@@ -5,14 +5,14 @@
     "url": "https://icustomer.ai"
   },
   "metadata": {
-    "description": "Agentic ID for Claude Code: one open ID for every person, company and agent, from an open identity protocol and a shared ledger.",
+    "description": "Agentic ID for Claude Code: one stable ID for every B2B person and company, with a trust level on every value.",
     "version": "0.10.0"
   },
   "plugins": [
     {
       "name": "agentic-id",
       "source": "./plugins/agentic-id",
-      "description": "One open ID for every person, company and agent. Resolve any person or company to one stable ID, with the evidence behind the match, then enrich, find, discover and validate. Connects to the hosted Agentic ID server; credit-aware skills and a lead-qualification agent.",
+      "description": "Resolve B2B people and companies to one stable ID, with the evidence behind the match, then enrich, find, discover and validate. Connects to the hosted Agentic ID server; credit-aware skills and a lead-qualification agent.",
       "version": "0.10.0",
       "author": {
         "name": "iCustomer",

@@ -3,6 +3,17 @@
 All notable changes to this marketplace and the `agentic-id` plugin (named `onesource` before 0.4.0). Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+- **Sources, legal basis and opt-out wording** in the plugin README. Purpose defaults to
+  `b2b_outbound` (a call without one is not refused); masking covers phone numbers and profile
+  links; on an opt-out the ID stays and the data behind it is erased; oGraph is named the oGraph
+  Data Cooperative. Consumer and agent identity are marked as coming next, consent-gated.
+- Marketplace descriptions say B2B people and companies, matching the plugin manifest.
+- Root README: personal addresses are held back by the CLI and refused by the hosted server; links
+  to the opt-out section.
+
 ## 0.10.0 - 2026-11-29
 
 Needs the hosted server with effort levels (API schema 1.3.0). Older servers refuse the unknown

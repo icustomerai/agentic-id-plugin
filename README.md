@@ -319,8 +319,9 @@ Full list: [references/errors.md](plugins/agentic-id/skills/agentic-id/reference
 
 ## Where your data goes
 
-- **Work identifiers only.** Work emails, LinkedIn profile URLs, names with a company, company domains. Personal email addresses, phone numbers and malformed input are held back on your machine before any call is made, and the answer says how many were held back.
-- **Requests go only to the server you configured.** Results come back into your agent's conversation. Handle them under your organisation's data policy. Contact values come back masked unless your key is allowed to read them.
+- **Work identifiers only.** Work emails, LinkedIn profile URLs, names with a company, company domains. The CLI holds back personal email addresses, phone numbers and malformed input on your machine before any call is made, and the answer says how many were held back. The hosted server refuses personal addresses without charging for them.
+- **Requests go only to the server you configured.** Results come back into your agent's conversation. Handle them under your organisation's data policy. Phone numbers and profile links come back masked unless your key is allowed to read them.
+- **Sources, legal basis and opt-out.** Where values come from and how a person asks for erasure or opts out: [plugin README](plugins/agentic-id/README.md#where-values-come-from-and-how-to-opt-out), or email privacy@icustomer.ai.
 - **The plugin keeps nothing on your computer.** Your credit history is the server's record: `agentic-id workspace` or your iCustomer account.
 
 ## Skills and evals
