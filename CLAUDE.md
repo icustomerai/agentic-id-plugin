@@ -1,0 +1,77 @@
+# Agentic ID plugin (Claude Code, Codex, Cursor) and CLI
+
+This repo publishes one plugin folder, `plugins/agentic-id`, to three hosts, plus the `agentic-id`
+CLI to npm. The plugin is instructions (skills, one agent, commands) and the address of the hosted
+MCP server `https://agenticid.icustomer.ai/mcp`. It runs nothing on the user's computer.
+
+Every change must leave the plugin acceptable to the Claude plugin directory, Codex and Cursor
+**without a fix-up round**. The rules below are enforced by `bash test/validate.sh`, which CI
+(`.github/workflows/validate.yml`) runs on every push and pull request. Run it before you say a
+change is done; a failure there is a failure, not a warning to explain away.
+
+## Commands
+
+- `bash test/validate.sh`: everything below, plus the eval suite and CLI unit tests. Must pass.
+- `node test/directory-check.mjs`: the Claude plugin directory's pre-submission rules, for an
+  organization that is **not Verified** (iCustomer today). `--strict` also fails on reviewer holds.
+- `node test/hosts-check.mjs`: the Claude Code, Codex and Cursor packagings agree.
+- `claude plugin validate plugins/agentic-id` and `claude plugin validate .`: schema, and the README
+  install line.
+
+## One plugin, three hosts
+
+| Host | Plugin manifest | MCP file | Marketplace |
+| --- | --- | --- | --- |
+| Claude Code | `plugins/agentic-id/.claude-plugin/plugin.json` | `.mcp.json` | `.claude-plugin/marketplace.json` |
+| Codex | `plugins/agentic-id/plugin.json` (agent-plugins schema, `extensions.com.openai`) | `mcp.json` | `.agents/plugins/marketplace.json` |
+| Cursor | `plugins/agentic-id/.cursor-plugin/plugin.json` | `mcp.json` (via `mcpServers`) | `.cursor-plugin/marketplace.json` |
+
+- Skills work on all three hosts. Commands and the agent work in Claude Code and Cursor only; Codex has
+  neither. Anything a Codex user needs goes in a skill, never only in a command or the agent.
+- Change one, change all: name, version, description, server URL. `.mcp.json` and `mcp.json` list the
+  same servers and URLs; `mcp.json` keeps `"type": "streamable-http"` and its `$schema`.
+- **Version bump** touches every file `test/hosts-check.mjs` lists: the three plugin manifests, the
+  three marketplaces, `package.json` and `CLIENT` in `cli/lib/client.mjs`. Add a `CHANGELOG.md` entry.
+
+## Never break (each was refused or flagged by a directory)
+
+1. **Nothing runs on the user's computer.** No hooks, no MCP server started as a command, no
+   `headersHelper`, no scripts or executables in the plugin folder, no inline shell (`` !`cmd` `` or a
+   ` ```! ` block) in skills or commands, `allowed-tools` only `Read`, `Grep`, `Glob`, `LS`. Files in
+   the plugin folder are Markdown, text, JSON, YAML or PNG/JPEG/GIF/WebP/ICO images only. The CLI
+   lives in `cli/`, outside the plugin, and is never bundled.
+2. **Name tools by their short name** (`validate`, `resolve`, ...). Never write
+   `mcp__plugin_agentic-id_agentic-id__<tool>` or any `mcp__...` in skills, agents or commands: only
+   Claude Code builds that name (MCP_TOOL_NAME_CLAUDE_CODE_ONLY). An agent leaves `tools` out and
+   takes tools away with `disallowedTools`. `evals/` graders may use the Claude Code name; they only
+   run under `claude plugin eval`.
+3. **No download-and-execute text** anywhere the directory reads: every text file in the plugin and
+   the repository `README.md` (RUNTIME_FETCH_EXEC). No `npx`, `bunx`, `uvx`, `pnpm dlx`, `yarn dlx`,
+   `pipx run`, `curl ... | sh`, `bash <(curl ...)`, `iwr ... | iex`, or `$(...)` on a `curl` line. To
+   install the CLI, show `npm install -g agentic-id` or link https://www.npmjs.com/package/agentic-id.
+4. **The name stays `agentic-id`.** The directory flags it as close to other listings
+   (NAME_CONFUSABLE); we keep it and appeal (decided 2026-11-30). Do not change `name`, `displayName`
+   or `author.name` without the founders: a rename changes every command prefix, and once live it
+   needs an email to directory@anthropic.com first.
+5. **No secrets, no real people.** No API keys, tokens or headers with credentials anywhere; sign-in is
+   OAuth. Examples use made-up people and domains (tallpinesoftware.com), never a real lead or customer.
+6. **Front matter parses everywhere.** Skill `name` equals its folder name, lowercase kebab-case.
+   Every skill, agent and command has a `description`; quote it if it contains `: ` or ` #`.
+7. Paths in manifests start with `./` (or are plain relative), stay inside the plugin, never `..`.
+
+Listing-only keys are fine: `privacyPolicyUrl` in the Claude manifest is read by the directory and
+ignored by Claude Code (UNKNOWN_KEY, no action).
+
+## When a directory reports something new
+
+Add the rule to `test/directory-check.mjs` (Claude) or `test/hosts-check.mjs` (Codex, Cursor) with
+the portal's code in the message, check that it fails on the old commit, then fix the plugin and add a
+line to "Never break". The portal stays the source of truth; the local checks exist so the same
+finding never comes back.
+
+## Copy
+
+The plugin, READMEs and docs are public. The first-party graph is **oGraph**; the upstream router is
+the **Data Aggregator** and providers are "data partners". OneSource, Jev and Decision OS are internal
+names and never appear here. Provider names in tool answers (`said_by`, `source`) are a feature; keep
+them.

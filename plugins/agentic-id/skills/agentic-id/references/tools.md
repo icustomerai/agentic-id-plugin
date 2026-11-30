@@ -1,7 +1,7 @@
 # Agentic ID tools: exact arguments
 
-These are the tools of iCustomer's hosted Agentic ID server. In Claude Code their ids are
-`mcp__plugin_agentic-id_agentic-id__<tool>`.
+These are the tools of iCustomer's hosted Agentic ID MCP server. The host adds its own prefix for
+the server, so a tool is known by the last part of its name (`validate`, `resolve`, ...).
 
 Every paid tool takes `max_credits` (whole number, 0 to 100,000; the call is never charged past
 it) and an optional `purpose` (`b2b_outbound` by default; `ad_audience`,

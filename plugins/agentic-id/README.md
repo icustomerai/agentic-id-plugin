@@ -59,7 +59,12 @@ before it buys, and to tell you what was charged.
 
 ## Set up
 
-1. Install and enable the plugin. There are no options to fill in.
+1. Install the plugin. There are no options to fill in:
+
+   ```
+   /plugin install agentic-id --marketplace icustomerai/agentic-id-plugin
+   ```
+
 2. Sign in: type `/mcp`, select `plugin:agentic-id:agentic-id`, and choose **Authenticate**. Your
    browser opens the iCustomer sign-in page; when it says you are signed in, go back to Claude
    Code. `/agentic-id:agentic-id-login` repeats these steps.
@@ -71,6 +76,10 @@ Each signed-in account has a workspace and a credit wallet of its own.
 
 Never paste a password, code or API key into the chat. The skills tell Claude never to ask you
 for one.
+
+The same folder also installs as a Codex plugin and as a Cursor plugin; there you sign in to the
+`agentic-id` MCP server the way that host does it. Commands and the agent are Claude Code and
+Cursor only; the skills work in all three.
 
 ## The optional CLI: files and estimates
 

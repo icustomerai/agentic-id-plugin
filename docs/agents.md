@@ -14,7 +14,8 @@ This page shows how to set up both in each agent we know about.
 | Agent | Tools (MCP) | Skills | Status |
 | --- | --- | --- | --- |
 | [Claude Code](#claude-code) | Plugin, OAuth sign-in | Plugin | Tested end to end |
-| [Codex](#codex) | `config.toml`, OAuth sign-in | `~/.agents/skills` | Documented, not yet tested |
+| [Codex](#codex) | Plugin (`.agents/plugins/marketplace.json`), or `config.toml`; OAuth sign-in | Plugin, or `~/.agents/skills` | Documented, not yet tested |
+| Cursor | Plugin (`.cursor-plugin/`) | Plugin | Documented, not yet tested |
 | [Hermes Agent](#hermes-agent) | `config.yaml`, API key | `~/.hermes/skills` | Documented, not yet tested |
 | [Pi](#pi) | `pi-mcp-adapter` extension | `~/.pi/agent/skills` | Documented, not yet tested |
 | [Muse Code](#muse-code) | Not possible yet (no MCP in the beta) | `~/.agents/skills` | Skills only; use the CLI for the tools |
@@ -79,7 +80,10 @@ For a machine with no browser, use the CLI with an API key in `AGENTIC_ID_API_KE
 
 ## Codex
 
-Add the server to `~/.codex/config.toml`, or to `.codex/config.toml` in a trusted project:
+The repository is a Codex plugin marketplace: `codex plugin marketplace add icustomerai/agentic-id-plugin`,
+then install `agentic-id` in the plugin browser. That brings the server and the skills together.
+
+Without the plugin, add the server to `~/.codex/config.toml`, or to `.codex/config.toml` in a trusted project:
 
 ```toml
 [mcp_servers.agentic-id]

@@ -6,7 +6,8 @@
 #   4. .mcp.json points only at the hosted https server, and the repo has no secret-looking values
 #   5. the Claude plugin directory's pre-submission checks (test/directory-check.mjs), with the rules
 #      for an organization that is not Verified: nothing in the plugin runs on the user's computer
-#   6. unit tests for the agentic-id CLI (cli/), which is published to npm and not bundled in the plugin
+#   6. test/hosts-check.mjs: the Claude Code, Codex and Cursor packagings agree (name, version, MCP)
+#   7. unit tests for the agentic-id CLI (cli/), which is published to npm and not bundled in the plugin
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -80,6 +81,13 @@ if node "$ROOT/test/directory-check.mjs" "$PLUGIN" 2>&1 | sed 's/^/        /'; [
   pass "no blocking findings (holds are listed above for the reviewer)"
 else
   fail "directory pre-submission checks"
+fi
+
+echo "== one plugin, every host (Claude Code, Codex, Cursor)"
+if node "$ROOT/test/hosts-check.mjs" 2>&1 | sed 's/^/        /'; [ "${PIPESTATUS[0]}" -eq 0 ]; then
+  pass "manifests, marketplaces and MCP files agree"
+else
+  fail "hosts check"
 fi
 
 echo "== eval suite (static: cases, graders, mocks; no model calls)"

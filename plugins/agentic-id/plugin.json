@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "agentic-id",
+  "version": "0.10.0",
+  "description": "Resolve B2B people and companies to one stable ID from a verified identity ledger, then validate, enrich, find, discover and find look-alikes, with every value marked verified, corroborated or claimed. Connects to the hosted Agentic ID server; credit-aware skills. Runs nothing on your computer.",
+  "author": { "name": "iCustomer", "url": "https://icustomer.ai" },
+  "homepage": "https://icustomer.ai",
+  "repository": "https://github.com/icustomerai/agentic-id-plugin",
+  "license": "MIT",
+  "keywords": ["agentic-id", "b2b", "enrichment", "identity", "email-validation", "prospecting", "gtm", "mcp"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Agentic ID",
+        "shortDescription": "Resolve B2B people and companies to one stable ID, with a trust level on every value.",
+        "developerName": "iCustomer",
+        "category": "Sales",
+        "websiteURL": "https://icustomer.ai",
+        "privacyPolicyURL": "https://icustomer.ai/privacy-policy",
+        "defaultPrompt": ["Who are the VP-level marketing people at tallpinesoftware.com? Two people, at most 4 credits."]
+      }
+    }
+  }
+}

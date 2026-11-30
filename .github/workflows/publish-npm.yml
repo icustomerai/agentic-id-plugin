@@ -47,7 +47,7 @@ jobs:
         run: |
           v="$(node -p "require('./package.json').version")"
           if npm view "agentic-id@$v" version >/dev/null 2>&1; then
-            echo "agentic-id@$v is already on npm. Bump the version in package.json, plugin.json, marketplace.json and CLIENT first."
+            echo "agentic-id@$v is already on npm. Bump the version everywhere test/hosts-check.mjs lists first."
             exit 1
           fi
           echo "Will publish agentic-id@$v"
