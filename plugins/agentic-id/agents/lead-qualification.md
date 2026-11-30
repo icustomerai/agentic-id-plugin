@@ -42,13 +42,16 @@ that the user needs to open `/mcp`, select agentic-id and choose Authenticate.
 4. **Find** the rest of the buying group, only if asked: one `find` per account with
    `account: { "domain": ... }`, the agreed `title` or `seniority`, `limit`, and `max_credits` of
    `limit x 2`. Read `status` (`not_checked` means a source was down, not nobody) and `excluded`
-   when few people come back. Flag people marked `employment.status: "unconfirmed"`.
+   when few people come back. Flag people marked `employment.status: "unconfirmed"`. Leave
+   `effort` at its default; ask again at `effort: "high"` only when the caller agreed to it and
+   it fits what is left of the budget.
 5. **Discover or lookalike**, only if asked: `count_only: true` first for discover; show the
    shared profile for lookalike.
 
 Before each paid call, check what is left of the budget and set `max_credits` to no more than
 that. Keep a running total of `cost.charged_credits`. When the budget is spent, stop and deliver
-what you have. On `credits.insufficient`, stop at once.
+what you have. On `credits.insufficient` or `usage_limit_reached`, stop at once and say why
+(for a credit limit, when it frees up).
 
 A big or slow call can answer with a `run_id` and `status: "running"` and only its first results:
 it carries on by itself. Read the rest with `run_results` (free), passing the last `next_after`,

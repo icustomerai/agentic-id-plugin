@@ -12,6 +12,7 @@ to do. In MCP the result is marked as an error; the CLI prints the same JSON and
 | `find.persona_unreadable` | 400 | No job title, seniority or function could be read | Ask which roles matter |
 | `lookalike.no_profile` | 400 | The seeds share nothing readable | Use 3 or more domains of a similar kind |
 | `credits.insufficient` | 402 | The wallet cannot cover the call (`available_credits` says what is left) | Stop and tell the user. Do not retry. Offer to buy credits: the `topup` tool (CLI: `agentic-id topup <credits>`) returns a payment link for the user to open |
+| `usage_limit_reached` | 402 | The workspace's session or weekly credit limit is used up (`limit` says which, `resets_at` when it frees up) | Tell the user when it frees up. Do not retry before then or split the call to get around it. The workspace owner sets the limits with iCustomer |
 | `topup.unavailable` | 503 | Buying credits is not available on this server | The user adds credits through their iCustomer account or team. Nothing was charged |
 | `purpose.not_allowed` / `purpose.mismatch` | 403 | The data may not be used for this purpose | Use the right `purpose`; do not relabel to get around it |
 | `pii.scope_required` | 403 | This workspace cannot read contact values | Values stay masked; the workspace owner can change that with iCustomer |
@@ -57,8 +58,14 @@ Every error carries a `request_id`: quote it when reporting a problem.
 
 - A `run_id` with `status` `running`: the call was too big or too slow for one answer and carries
   on by itself. Not an error and not finished: say how many came so far and how to read the rest.
-- `status: "paused"` on a run: credits or a cap ran out (`reason`). What came is kept. Ask before
-  resuming.
+- `status: "paused"` on a run: credits, a cap or a credit limit ran out (`reason`: `credits`,
+  `max_credits`, `usage_limit`). What came is kept. Ask before resuming; after `usage_limit`,
+  only once the limit has reset.
+- `stopped_early` on an answer: `budget_used` (`max_credits` could not pay for more),
+  `usage_limit_reached` (a workspace credit limit) or `source_budget` (Agentic ID's own safety
+  limit). What came is delivered; the rest was not charged. Say why it is short.
+- `limited_by: "session"` or `"weekly"`: a credit limit allowed less than `max_credits`, so the
+  call ran on what was left. Say so with the result.
 - `status: "exhausted"` on a run: it finished with fewer than asked, because fewer exist that pass
   the checks. `why_fewer` says how many and why.
 - `partial: true`: a run stopped at the cap, or on an error after earlier parts were done. What was
