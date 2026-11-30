@@ -60,7 +60,7 @@ change is done; a failure there is a failure, not a warning to explain away.
 7. **Sources, legal basis and opt-out stay in the plugin README.** The tools return named people's
    work contacts, so the directory requires all three ("Business contacts without sources, basis and
    opt-out"). Keep the section "Where values come from, and how to opt out": licensed data partners
-   and oGraph, legitimate interests, and opt-out at privacy@icustomer.ai. A privacy-policy link alone
+   and the oGraph Data Cooperative, legitimate interests, and opt-out at privacy@icustomer.ai. A privacy-policy link alone
    is not enough. Wording changes to that section need the founders' sign-off. Agentic ID is an
    identity registry, not a data vendor; say so, and never describe it as selling data.
 8. Paths in manifests start with `./` (or are plain relative), stay inside the plugin, never `..`.
