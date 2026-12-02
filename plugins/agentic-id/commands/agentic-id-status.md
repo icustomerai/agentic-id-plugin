@@ -1,17 +1,21 @@
 ---
-description: Check the Agentic ID connection - whether the hosted server is connected and signed in
+description: Check the Agentic ID connection - whether the hosted server is connected and signed in, and the credits available
 ---
 
-Tell the user how to check the connection, in three lines at most:
+Check the connection for the user and answer in two lines at most.
 
-- Type `/mcp` and look at `plugin:agentic-id:agentic-id`: it shows whether the hosted Agentic ID
-  server is connected and whether they are signed in. If it needs sign-in, choose
-  **Authenticate** (or run `/agentic-id:agentic-id-login` for the steps).
-- If the Agentic ID tools are already in your tool list, you may also make one free call to show
-  it works, such as `facts` on an ID from earlier in the conversation. Do not make a paid call to
-  test the connection.
-- If they use the optional `agentic-id` command-line tool, `agentic-id doctor` checks its sign-in,
-  the server and what it can read. You may run it if they ask (check first with
-  `agentic-id --version`).
+1. If the Agentic ID tools are in your tool list, call the `credits` tool (free, `limit: 0`).
+   - It answers: say "Agentic ID is connected and signed in", then the credits available (and any
+     held by calls still running). Nothing else is needed.
+   - It answers that the user is not signed in, or the sign-in expired: give the sign-in steps
+     from `/agentic-id:agentic-id-login` for the app they are in.
+2. If the tools are not in your tool list, the server is not connected or not signed in yet. Give
+   the same sign-in steps (Claude Code: `/mcp`, select `plugin:agentic-id:agentic-id`,
+   **Authenticate**; Cursor: Cursor Settings, MCP, sign in next to `agentic-id`).
+
+Never make a paid call to test the connection.
+
+If they use the optional `agentic-id` command-line tool, `agentic-id doctor` checks its own sign-in,
+the server and what it can read. Run it only if they ask (check first with `agentic-id --version`).
 
 Never ask the user to paste an API key, password or code into the chat.

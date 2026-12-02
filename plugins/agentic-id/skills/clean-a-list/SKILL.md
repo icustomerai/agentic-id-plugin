@@ -52,8 +52,7 @@ If a run stops at its cap (exit code 3), the result file holds what was done and
 same holds when a run stops part-way on an error: the file still holds every row done so far, and
 only those were charged. Never call a partial run done.
 
-If a data source behind Agentic ID was down, say so in one line and what was charged (often
-nothing).
+If a data source behind Agentic ID was down, say so in one line, with what was charged. Nothing is charged for what the down source did not deliver; results that did come back are charged as usual.
 
 ## 3. Read the result
 

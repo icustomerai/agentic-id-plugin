@@ -34,7 +34,7 @@ contacts), or slower than about 10 seconds, carries on as a **run**: the answer 
 `identifiers` (resolve) and `contact` (enrich) are the same object:
 
 ```json
-{ "email": "jane.doe@acme.io", "linkedin_url": "https://www.linkedin.com/in/jane-doe", "name": "Jane Doe", "company_name": "Acme", "company_domain": "acme.io" }
+{ "email": "jane.doe@tallpinesoftware.com", "linkedin_url": "https://www.linkedin.com/in/jane-doe", "name": "Jane Doe", "company_name": "Tall Pine Software", "company_domain": "tallpinesoftware.com" }
 ```
 
 Also accepted: `id` (an `ic-...` ID the workspace holds, or a legacy ID), `crm_id`,
@@ -45,7 +45,7 @@ with it. Do not send personal emails or personal phone numbers.
 ## validate
 
 ```json
-{ "emails": ["jane.doe@acme.io", "bob@acme.io"], "max_credits": 2 }
+{ "emails": ["jane.doe@tallpinesoftware.com", "bob@tallpinesoftware.com"], "max_credits": 2 }
 ```
 
 - `email` (one), `emails` (up to 1,000 in one answer; up to 10,000 carry on as a run), or `domain` (is the company domain live).
@@ -67,7 +67,7 @@ checked and how many were not; never call a partial run done.
 ## resolve
 
 ```json
-{ "identifiers": { "email": "jane.doe@acme.io" }, "max_credits": 1 }
+{ "identifiers": { "email": "jane.doe@tallpinesoftware.com" }, "max_credits": 1 }
 ```
 
 - `identifiers` is required. One record per call.
@@ -96,12 +96,12 @@ Agree the budget first (up to 1 credit per row). For a CSV file, use the CLI's
 ## enrich
 
 ```json
-{ "contact": { "email": "jane.doe@acme.io" }, "fields": ["title", "company_domain"], "max_credits": 2 }
+{ "contact": { "email": "jane.doe@tallpinesoftware.com" }, "fields": ["title", "company_domain"], "max_credits": 2 }
 ```
 
 - `max_credits` is required.
 - `contact` (one), `contacts` (up to 250, looked up side by side), or
-  `company: { "domain": "acme.io" }` (or `name`). For several companies, one call per company.
+  `company: { "domain": "tallpinesoftware.com" }` (or `name`). For several companies, one call per company.
 - `fields`: only these, or `["all"]`. People: `work_email`, `linkedin_url`, `title`,
   `seniority`, `company_name`, `company_domain`, `location`, `city`, `country`. Companies also
   have `industry`, `employees`, `revenue_range`, `founded`, `naics_codes`, technologies, funding,
@@ -114,7 +114,7 @@ Agree the budget first (up to 1 credit per row). For a CSV file, use the CLI's
 ## find
 
 ```json
-{ "account": { "domain": "acme.io" }, "title": ["VP Marketing", "Head of Growth"], "limit": 5, "max_credits": 10 }
+{ "account": { "domain": "tallpinesoftware.com" }, "title": ["VP Marketing", "Head of Growth"], "limit": 5, "max_credits": 10 }
 ```
 
 - `account` (`domain` or `id`) and `max_credits` are required. To search people across
@@ -142,7 +142,7 @@ Agree the budget first (up to 1 credit per row). For a CSV file, use the CLI's
 ## discover
 
 ```json
-{ "account_filters": { "industry": ["software"], "country": ["GB"], "employees_min": 100, "employees_max": 2000 }, "count_only": true }
+{ "account_filters": { "industry": ["software"], "country": ["GB"], "employees_min": 100, "employees_max": 2000 }, "preview": true }
 ```
 
 Or in the user's own words, previewed first:
@@ -167,8 +167,9 @@ Or in the user's own words, previewed first:
   `exclude_seen`: default true.
 - `min_trust` (`A`, `B`, `C` or `D`): deliver only accounts at that trust grade or better; the rest
   are left out (`excluded.below_min_trust`) and not charged.
-- **Always run with `count_only: true` first**, even when the user already gave a budget. It is
-  free and says how many companies match and what the search can filter by itself.
+- **Always run with `preview: true` first** (`count_only: true` is the old name), even when the
+  user already gave a budget. It is free and says how many companies match, what the search can
+  filter by itself and the most the paid call could cost.
 - Then the paid call with `max_credits`: at most `max_accounts x 1` plus
   `max_accounts x per_account x 2` when people are wanted.
 - Read back `accounts[]`, `contacts[]`, `excluded`, `rejected`. A value in `rejected` was not
@@ -182,7 +183,7 @@ Or in the user's own words, previewed first:
 ## lookalike
 
 ```json
-{ "seeds": ["acme.io", "globex.com", "initech.com"], "max_accounts": 10, "max_credits": 10 }
+{ "seeds": ["tallpinesoftware.com", "brightfield-synthetic.com", "cedarloop-synthetic.com"], "max_accounts": 10, "max_credits": 10 }
 ```
 
 - `seeds` (required): 1 to 50 company domains. Three or more of a similar kind give a usable
@@ -301,7 +302,7 @@ What `status` means, in words the user understands:
 
 | Need | Use |
 | --- | --- |
-| A cost estimate before calling | The prices in the `agentic-id-credits` skill; `discover` with `count_only`; `agentic-id estimate` (CLI) |
+| A cost estimate before calling | The prices in the `agentic-id-credits` skill; `preview: true` on the call itself; `agentic-id estimate` (CLI) |
 | A whole CSV file (validate, resolve, enrich, report) | `agentic-id <command> --file ... --dry-run`, then with `--max-credits` (CLI) |
 | Sign in, check the connection | `/mcp` in Claude Code; for the CLI, `agentic-id login` and `agentic-id doctor` |
 | Make, list or revoke API keys | `agentic-id keys` (CLI, signed in). The user runs it; the key is shown to them once |

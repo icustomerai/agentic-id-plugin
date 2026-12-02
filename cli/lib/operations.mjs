@@ -465,14 +465,16 @@ export async function find(client, args = {}) {
   const id = typeof acct.id === 'string' && acct.id.trim() ? acct.id.trim() : undefined;
   if (!domain && !id) throw new LocalRefusal('account_required', 'find works inside one known company: give account.domain or account.id.', 'To search people across companies, use discover with contact_filters.');
   if (domain && isPersonalDomain(domain)) throw new LocalRefusal('not_a_company', `${domain} is a mail provider, not a company.`, 'Give the company\'s own domain.');
-  const roles = cleanList(args.roles);
+  // `title` is the hosted tool's name; `roles` is the older one. Leaving out title, seniority and
+  // job_function asks for everyone at the company, as the hosted tool does.
+  const roles = cleanList([...cleanList(args.title), ...cleanList(args.roles)]);
   const seniority = Array.isArray(args.seniority) ? cleanList(args.seniority) : typeof args.seniority === 'string' && args.seniority.trim() ? args.seniority.trim() : undefined;
-  if (!roles.length && !(Array.isArray(seniority) ? seniority.length : seniority)) throw new LocalRefusal('find.persona_unreadable', 'A person search needs a job title in roles, or a seniority.', 'Ask the user which roles matter, e.g. roles ["VP Marketing"], or seniority "director+".');
+  const job_function = Array.isArray(args.job_function) ? cleanList(args.job_function) : typeof args.job_function === 'string' && args.job_function.trim() ? cleanList(args.job_function) : undefined;
   // Up to 25 people answer in one call; more (up to 50,000) carry on as a run.
   const limit = Math.min(Math.max(Number.isFinite(Number(args.limit)) ? Math.trunc(Number(args.limit)) : 5, 1), RUN_MAX_TARGET);
   if (args.limit > RUN_MAX_TARGET) notes.push(`limit lowered to ${RUN_MAX_TARGET.toLocaleString('en-US')}, the most one search aims for`);
   const preview = args.preview === true;
-  const body = compact({ account: compact({ id, domain }), roles, seniority, countries: args.countries ? cleanList(args.countries, cleanCountry) : undefined, limit, exclude_seen: args.exclude_seen, include_unconfirmed: typeof args.include_unconfirmed === 'boolean' ? args.include_unconfirmed : undefined, preview: preview || undefined, purpose: args.purpose, effort: effortOf(args.effort), max_credits: capFor('find', { limit, max_credits: args.max_credits, preview }) });
+  const body = compact({ account: compact({ id, domain }), roles: roles.length ? roles : undefined, seniority, job_function: job_function?.length ? job_function : undefined, countries: args.countries ? cleanList(args.countries, cleanCountry) : undefined, limit, exclude_seen: args.exclude_seen, include_unconfirmed: typeof args.include_unconfirmed === 'boolean' ? args.include_unconfirmed : undefined, preview: preview || undefined, purpose: args.purpose, effort: effortOf(args.effort), max_credits: capFor('find', { limit, max_credits: args.max_credits, preview }) });
   return withNotes(await client.find(body), notes);
 }
 
@@ -740,7 +742,7 @@ export async function status(client) {
     const p = typeof client.probe === 'function' ? await client.probe() : { ok: true };
     if (!p.ok) return { ...base, ok: false, reachable: false, error: p.code, summary: p.detail, fix: new AgenticIdError(0, p.code, p.detail).fix };
   }
-  if (!mode) return { ...base, ok: false, reachable: true, summary: 'Not signed in and no API key is configured.', fix: 'Sign the user in now: call agentic_id_login (it opens the browser and returns a link to show them). In a terminal: `agentic-id login`. Or they set an API key in the plugin options (Claude Code: /plugin, agentic-id, Configure).' };
+  if (!mode) return { ...base, ok: false, reachable: true, summary: 'Not signed in and no API key is configured.', fix: 'Run `agentic-id login` in a terminal: it opens the browser to sign in with an iCustomer account. Or set AGENTIC_ID_API_KEY. Never paste a key into the chat.' };
   try {
     const me = await client.me();
     const how = mode === 'signin' ? 'signed in' : `key ${me.key_prefix}…`;
@@ -760,7 +762,7 @@ export async function status(client) {
       scopes: me.scopes,
       contact_values: me.scopes?.includes('pii:read') ? 'readable' : 'emails in full; phones and LinkedIn partly hidden',
       ...(credits ? { credits_available: credits.available, credits_held: credits.held } : {}),
-      more: 'agentic_id_workspace shows spend by tool and recent charges.',
+      more: '`agentic-id workspace` shows spend by tool and recent charges.',
     };
   } catch (e) {
     if (!(e instanceof AgenticIdError)) throw e;
@@ -833,14 +835,14 @@ export async function signIn(client, args = {}) {
   if (!link) {
     const said = log.trim().split('\n').filter(Boolean);
     helper = undefined;
-    throw new LocalRefusal('signin_failed', said[0] ?? 'Sign-in could not be started.', said.find((l) => /fix:/.test(l))?.replace(/^\s*fix:\s*/, '') ?? 'Check the server address in the plugin options, or use an API key.');
+    throw new LocalRefusal('signin_failed', said[0] ?? 'Sign-in could not be started.', said.find((l) => /fix:/.test(l))?.replace(/^\s*fix:\s*/, '') ?? 'Check the server address (AGENTIC_ID_URL), or use an API key (AGENTIC_ID_API_KEY).');
   }
   return {
     signed_in: false,
     status: 'waiting_for_browser',
     link,
     summary: `${env.AGENTIC_ID_NO_BROWSER ? 'Open the link in a browser on this machine' : 'The sign-in page should have opened in the browser; if it did not, open the link'}. The link works for 5 minutes. Once the page says you are signed in, it is stored on this machine even if this conversation has ended; ask again and I will confirm. On a machine with no browser, use an API key instead.`,
-    ...(client.apiKey ? { note: 'An API key is configured and takes precedence over a sign-in until it is removed from the plugin options.' } : {}),
+    ...(client.apiKey ? { note: 'An API key is configured and takes precedence over a sign-in until AGENTIC_ID_API_KEY is unset.' } : {}),
   };
 }
 

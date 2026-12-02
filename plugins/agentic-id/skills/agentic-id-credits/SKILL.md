@@ -20,7 +20,7 @@ follow them every time.
 | `resolve` | 1 per ID returned | an ID the workspace already holds, `unresolvable` |
 | `enrich` | 2 per person enriched, 1 per company | nothing found |
 | `find` | 2 per person returned, unconfirmed ones included | no match, repeats, IDs the workspace holds |
-| `discover` | 1 per account delivered, plus 2 per person | `count_only`, `preview`, accounts left out (below `min_trust` too) |
+| `discover` | 1 per account delivered, plus 2 per person | `preview` (or the old `count_only`), accounts left out (below `min_trust` too) |
 | `lookalike` | 1 per account delivered | seeds, accounts left out |
 | `facts`, `ledger`, `feedback`, the run tools (except what a resumed run then delivers) | never | always |
 
@@ -63,10 +63,10 @@ does it for a whole file.
 
 ## 2. Count before you buy (free)
 
-`discover` with `count_only: true` says how many companies match. Always run it before a paid
-discover, even when the user already gave a budget. (`preview: true` is the newer name: the same
-count plus a quote and a plan. Either is free.) A count far above what the user wants means
-tighten the filters, not raise the budget.
+`discover` with `preview: true` says how many companies match, with a quote and a plan. Always
+run it before a paid discover, even when the user already gave a budget. It is free. (Older
+answers and prompts may say `count_only: true`: the same count, still accepted.) A count far
+above what the user wants means tighten the filters, not raise the budget.
 
 ## 3. Cap every paid call
 
