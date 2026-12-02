@@ -56,7 +56,7 @@ For each target account, `find` with `account: { "domain": ... }`, the agreed `t
 
 ## 4. Discover net-new accounts (only when asked)
 
-1. `discover` with `count_only: true`. Report the count.
+1. `discover` with `preview: true` (free). Report the count and the quote.
 2. If the count is far larger than wanted, tighten the filters with the user. If `rejected` lists
    a filter value, fix that value first: it was not applied.
 3. Run the paid call with `max_accounts`, `contact_filters` (`title`, `seniority`, `per_account`)

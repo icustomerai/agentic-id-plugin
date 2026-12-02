@@ -3,6 +3,44 @@
 All notable changes to this marketplace and the `agentic-id` plugin (named `onesource` before 0.4.0). Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 0.11.0 - 2026-12-02
+
+From a review of the plugin's user experience. No server change is needed.
+
+### Fixed
+- **CLI sign-in messages that led nowhere.** They pointed to "plugin options" the plugin no longer
+  has, to an `agentic_id_login` tool the hosted server does not offer, and to "ask Claude to sign
+  you in", which Claude cannot do. They now say `agentic-id login` or the environment variable to
+  set (`AGENTIC_ID_API_KEY`, `AGENTIC_ID_URL`).
+- **`agentic-id find` with no role.** It refused a search the hosted tool allows. With no
+  `--title`, `--seniority` or `--function` it now asks for everyone at the company, as the hosted
+  tool does.
+
+### Added
+- `agentic-id find --title` (the hosted tool's name; `--role` still works) and `--function`.
+- `agentic-id usage` runs `agentic-id workspace` instead of failing.
+- `/agentic-id:agentic-id-status` makes one free `credits` call and says "connected, signed in"
+  with the credits available. `/agentic-id:agentic-id-login` gives the steps for Claude Code,
+  Cursor and other apps, and two things to try once signed in.
+- Six evals for unhappy paths: not signed in, a data source down, a weekly credit limit, a run
+  still going, a bounce to record as feedback, and an ambiguous plain-language ask.
+- `test/copy-check.mjs` (run by `validate.sh`): wording that once differed between files is
+  checked so it stays the same.
+
+### Changed
+- One wording per rule across the skills, agent, commands and READMEs: a call becomes a run after
+  about 10 seconds (20 in the CLI); a pasted list over about 50 rows goes to the CLI (the agent
+  said 100); `preview: true` is the free count for discover (`count_only` is the old name); a
+  data source being down is free only for what it did not deliver.
+- Budget asks: Claude asks once, with the arithmetic and a suggested number, and in apps with the
+  Agentic ID card points to the card's own cap. The lead-qualification agent no longer cuts a
+  plan quietly to 10 credits: it says what the whole plan costs and what to ask the user.
+- Sign-in steps in the commands and the agent name the app (Claude Code, Cursor, other).
+- The plugin README install line is the two-step `marketplace add` then `install
+  agentic-id@agentic-id`, as in the main README.
+- Examples use made-up domains (tallpinesoftware.com) instead of acme.io, globex.com and
+  initech.com.
+
 ## 0.10.0 - 2026-11-29
 
 Needs the hosted server with effort levels (API schema 1.3.0). Older servers refuse the unknown

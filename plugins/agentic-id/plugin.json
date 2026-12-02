@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "agentic-id",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Resolve B2B people and companies to one stable ID from a verified identity ledger, then validate, enrich, find, discover and find look-alikes, with every value marked verified, corroborated or claimed. Connects to the hosted Agentic ID server; credit-aware skills. Runs nothing on your computer.",
   "author": { "name": "iCustomer", "url": "https://icustomer.ai" },
   "homepage": "https://icustomer.ai",
