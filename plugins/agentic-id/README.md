@@ -160,4 +160,4 @@ doesn't load them when you use the plugin.
 Questions and issues: https://github.com/icustomerai/agentic-id-plugin/issues, or your iCustomer
 team. Source, changelog and integration guides for other agents are in the same repository.
 
-MIT license, copyright iCustomer. See [LICENSE](LICENSE).
+MIT license, copyright iCustomer. See [LICENSE.md](LICENSE.md).

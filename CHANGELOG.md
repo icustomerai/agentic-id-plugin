@@ -8,6 +8,13 @@ All notable changes to this marketplace and the `agentic-id` plugin (named `ones
 From a review of the plugin's user experience. No server change is needed.
 
 ### Fixed
+- **Plugin directory: files outside the allowed list.** The directory refused 0.10.0 because the
+  plugin's `LICENSE` has no extension, which it reads as a program. It is now `LICENSE.md`; the
+  three manifests already say `"license": "MIT"`.
+- **Plugin directory: install commands.** The repository README links the CLI's npm page
+  instead of showing `npm install -g agentic-id`, as the directory asks.
+- `test/directory-check.mjs` now blocks files with no extension (LICENSE included) and install
+  commands in the README or plugin text, so neither comes back.
 - **CLI sign-in messages that led nowhere.** They pointed to "plugin options" the plugin no longer
   has, to an `agentic_id_login` tool the hosted server does not offer, and to "ask Claude to sign
   you in", which Claude cannot do. They now say `agentic-id login` or the environment variable to
