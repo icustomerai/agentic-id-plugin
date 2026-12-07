@@ -107,7 +107,7 @@ Every surface calls the same API, with the same inputs, outputs, error codes and
 | Claude Code plugin | You work in Claude Code | `claude plugin install agentic-id@agentic-id` |
 | Hosted MCP server | Your agent speaks MCP over HTTP | `https://agenticid.icustomer.ai/mcp` |
 | Agent Skills | Your agent reads SKILL.md | Link `plugins/agentic-id/skills/*` ([how](docs/agents.md)) |
-| CLI | CSV files, scripts, CI, agents without MCP | `npm install -g agentic-id` |
+| CLI | CSV files, scripts, CI, agents without MCP | [`agentic-id` on npm](https://www.npmjs.com/package/agentic-id) |
 | REST API | Any other language | `POST https://agenticid.icustomer.ai/v1/<verb>` |
 
 ## The tools
@@ -175,14 +175,11 @@ Or in Claude Code: `/plugin`, then **Marketplaces**, `agentic-id`, **Update mark
 
 ## CLI
 
-Install it from npm and run it in any terminal. You do not need Claude Code. It needs Node.js 18 or later and pulls in no other packages.
+Install it from npm and run it in any terminal. You do not need Claude Code. It needs Node.js 18 or later and pulls in no other packages. To install, update or remove it, follow the instructions on its npm page: [www.npmjs.com/package/agentic-id](https://www.npmjs.com/package/agentic-id). Then check it works:
 
 ```bash
-npm install -g agentic-id
 agentic-id --version
 ```
-
-Update with `npm install -g agentic-id@latest`. Remove with `npm uninstall -g agentic-id`.
 
 The Claude Code plugin does not bundle the command. With both installed, the plugin's skills use the CLI for CSV files, credits and estimates, and Claude Code asks you before each command it runs. From a checkout of this repository, run `cli/agentic-id`.
 

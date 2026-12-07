@@ -14,7 +14,8 @@
 // nothing in the plugin may run on the user's computer. No command hooks (of any type), no MCP server
 // started as a local command, no inline shell (!`cmd` or a ```! block) in commands or skills, no
 // allowed-tools beyond plain Read, Grep, Glob and LS, and no file that is not Markdown, text, JSON,
-// YAML or a PNG, JPEG, GIF, WebP or ICO image.
+// YAML or a PNG, JPEG, GIF, WebP or ICO image. A file with no extension, LICENSE included, is not text
+// to the portal.
 //
 // Results use the portal's words:
 //   BLOCK  the portal won't accept the submission until it's fixed
@@ -222,7 +223,7 @@ else {
     if (!/^https?:/.test(m[1])) add('HOLD', 'README shows a bundled image with HTML; use Markdown image syntax', m[1]);
   }
 }
-if (!existsSync(join(PLUGIN, 'LICENSE')) && !manifest.license) add('BLOCK', 'License missing', 'add LICENSE or set "license" in plugin.json');
+if (!['LICENSE.md', 'LICENSE.txt'].some((n) => existsSync(join(PLUGIN, n))) && !manifest.license) add('BLOCK', 'License missing', 'add LICENSE.md or set "license" in plugin.json');
 
 // ---------------------------------------------------------------------------------------------
 // What the plugin runs and connects to
@@ -406,9 +407,19 @@ const FETCH_EXEC = [
   /\b(curl|wget)\b[^\n]*\$\(/,
 ];
 const fetchScan = files.filter((f) => /\.(md|markdown|txt|json|ya?ml)$/i.test(f)).concat([join(ROOT, 'README.md')]).filter((f, i, a) => existsSync(f) && a.indexOf(f) === i);
+// Install commands: the portal flagged `npm install -g agentic-id` in the repository README on
+// 0.10.0 (2026-12-01 and 2026-12-03): "For an install command, point the user to the tool's own
+// install instructions instead of showing it." Link https://www.npmjs.com/package/agentic-id instead.
+const INSTALL_CMD = [
+  /\b(npm|pnpm|bun)\s+(i|install|add)\b[^\n]*\s(-g|--global)\b/,
+  /\byarn\s+global\s+add\b/,
+  /\b(pip3?|pipx)\s+install\b/,
+  /\bbrew\s+install\b/,
+];
 for (const file of fetchScan) {
   read(file).split('\n').forEach((line, i) => {
     if (FETCH_EXEC.some((re) => re.test(line))) add('BLOCK', 'Download-and-execute text; link to install instructions instead (RUNTIME_FETCH_EXEC)', `${relative(ROOT, file)}:${i + 1}`);
+    else if (INSTALL_CMD.some((re) => re.test(line))) add('BLOCK', 'Install command shown; link the tool\'s own install page instead (RUNTIME_FETCH_EXEC)', `${relative(ROOT, file)}:${i + 1}`);
   });
 }
 
@@ -460,9 +471,8 @@ if (!verified) {
   }
 
   // LOCAL_CODE_FILE_TYPE: only Markdown, text, JSON, YAML and PNG/JPEG/GIF/WebP/ICO images.
-  const OK_TEXT = new Set(['.md', '.markdown', '.txt', '.json', '.yaml', '.yml', '']);
+  const OK_TEXT = new Set(['.md', '.markdown', '.txt', '.json', '.yaml', '.yml']);
   const OK_IMAGE = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico']);
-  const TEXT_NAMES = new Set(['license', 'licence', 'readme', '.gitignore', 'notice', 'changelog']);
   for (const file of files) {
     const r = rel(file);
     const st = lstatSync(file);
@@ -472,8 +482,10 @@ if (!verified) {
     const isImage = OK_IMAGE.has(ext);
     const head = buf.subarray(0, 2).toString('latin1');
     let why = '';
-    if (!isImage && !OK_TEXT.has(ext)) why = `type ${ext || 'unknown'}`;
-    else if (!isImage && ext === '' && !TEXT_NAMES.has(basename(file).toLowerCase())) why = 'no extension (named like a program)';
+    // The portal refused 0.10.0 (2026-12-03) for plugins/agentic-id/LICENSE: "Files outside the allowed
+    // list accepted only from Verified organizations". No extension reads as a program, whatever the name.
+    if (!isImage && ext === '') why = 'no extension (the portal reads it as a program; name it e.g. LICENSE.md)';
+    else if (!isImage && !OK_TEXT.has(ext)) why = `type ${ext}`;
     else if (head === '#!') why = 'starts with #!';
     else if (!isImage && buf.includes(0)) why = 'holds a NUL byte';
     else if (st.mode & 0o111) why = 'marked executable';

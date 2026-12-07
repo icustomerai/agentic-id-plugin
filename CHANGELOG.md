@@ -3,6 +3,17 @@
 All notable changes to this marketplace and the `agentic-id` plugin (named `onesource` before 0.4.0). Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+- **Plugin directory: files outside the allowed list.** The directory refused 0.10.0 because the
+  plugin's `LICENSE` has no extension, which it reads as a program. It is now `LICENSE.md`; the
+  three manifests already say `"license": "MIT"`.
+- **Plugin directory: install commands.** The repository README links the CLI's npm page
+  instead of showing `npm install -g agentic-id`, as the directory asks.
+- `test/directory-check.mjs` now blocks files with no extension (LICENSE included) and install
+  commands in the README or plugin text, so neither comes back.
+
 ## 0.10.0 - 2026-11-29
 
 Needs the hosted server with effort levels (API schema 1.3.0). Older servers refuse the unknown
