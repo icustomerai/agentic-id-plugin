@@ -26,7 +26,7 @@ and every value comes with a **level** that says how far to trust it.
 | How many credits are left? What did I spend, and on what? | `credits` | free |
 | A big ask came back with a `run_id`: how far along is it, give me the rest, stop it | `run_status`, `run_results`, `run_export`, `run_cancel` (CLI: `agentic-id runs`) | free |
 | I want more credits / a call failed for lack of credits | `topup` (CLI: `agentic-id topup <credits>`): a payment link | free to ask |
-| What would this cost? | `preview: true` on the call itself (any paid tool), or `discover` with `count_only`; the prices in `agentic-id-credits`; the CLI: `agentic-id estimate` | free |
+| What would this cost? | `preview: true` on the call itself (any paid tool); the prices in `agentic-id-credits`; the CLI: `agentic-id estimate` | free |
 | Work a whole CSV file | the CLI with `--file` | as the action; `--dry-run` is free |
 | Is it connected? Sign in | `/mcp` (see below) | free |
 | I need an API key for a script or CI | the user makes it in a terminal: `agentic-id keys create` (signed in) | free |
@@ -79,8 +79,11 @@ Nothing on the user's machine checks the spend for you any more: these rules are
    credits, the user must have given a number of credits in their own words. "Go ahead", "I don't
    care what it costs" or a count of companies is not a budget: show the arithmetic and ask for a
    number. Never pick `max_credits` yourself above what the user said. If they gave a budget, use
-   it without asking again.
-3. **Count before you buy.** Run `discover` with `count_only: true` first, every time, even when
+   it without asking again. Ask once, with the arithmetic and a suggested number ("15 emails x 1 =
+   at most 15 credits. OK to spend up to 15?"), so a yes with that number is enough. In apps that
+   show the Agentic ID card, a `preview` is the quicker path: the user sets the cap and approves
+   in the card, and that cap is their number (see `agentic-id-credits`).
+3. **Count before you buy.** Run `discover` with `preview: true` first, every time, even when
    the user already gave a budget and said "go ahead". It is free and says how many match. Then
    run the paid call within the budget.
 4. **Report the cost.** After each call say `cost.charged_credits`, and `cost.quoted_credits` when
@@ -143,7 +146,8 @@ Errors carry a code, a message and usually a `fix`. Follow `fix`. The full table
 - The tools are missing or the server does not answer: ask the user to open `/mcp` and check that
   agentic-id shows as connected. It is not a reason to answer from memory.
 - `source.unavailable` or `source_unavailable: true`: a data source behind Agentic ID was down.
-  Say so in one line and what was charged. Never name the data source, and do not loop.
+  Say so in one line, with what was charged: nothing is charged for what the down source did not deliver; results that did come back are charged as usual. Never name the data
+  source, and do not loop.
 - `partial: true`: the run stopped before the end (cap or error). Report what was done and what was
   not; it is not finished.
 - `stopped_early` on an answer: `budget_used` (`max_credits` ran out: offer a higher cap, with the

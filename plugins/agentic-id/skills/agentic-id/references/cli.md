@@ -40,13 +40,13 @@ write one into a file in the repository.
 
 | Hosted tool | CLI |
 | --- | --- |
-| `validate` | `agentic-id validate jane.doe@acme.io bob@acme.io --json` |
-| `resolve` | `agentic-id resolve --email jane.doe@acme.io --json` (`--linkedin`, `--name` + `--company` or `--domain`, `--domain` alone for a company; `--spend` to ask paid sources) |
-| `enrich` | `agentic-id enrich --email jane.doe@acme.io --fields title,company_domain --json`; a company: `agentic-id enrich --domain acme.io --json` |
-| `find` | `agentic-id find acme.io --role "VP Marketing" --limit 5 --max-credits 10 --json` |
+| `validate` | `agentic-id validate jane.doe@tallpinesoftware.com bob@tallpinesoftware.com --json` |
+| `resolve` | `agentic-id resolve --email jane.doe@tallpinesoftware.com --json` (`--linkedin`, `--name` + `--company` or `--domain`, `--domain` alone for a company; `--spend` to ask paid sources) |
+| `enrich` | `agentic-id enrich --email jane.doe@tallpinesoftware.com --fields title,company_domain --json`; a company: `agentic-id enrich --domain tallpinesoftware.com --json` |
+| `find` | `agentic-id find tallpinesoftware.com --title "VP Marketing" --limit 5 --max-credits 10 --json` |
 | `discover` | `agentic-id discover --industry software --country GB --min 100 --max 2000 --count` then the same with `--max-accounts 25 --max-credits 25 --json` |
 | `discover` with `ask` | `agentic-id discover "mid-size diagnostic imaging centres in Texas" --preview`, then `agentic-id discover --plan <plan id> --max-credits <n> --json` |
-| `lookalike` | `agentic-id lookalike acme.io globex.com initech.com --max-accounts 10 --max-credits 10 --json` |
+| `lookalike` | `agentic-id lookalike tallpinesoftware.com brightfield-synthetic.com cedarloop-synthetic.com --max-accounts 10 --max-credits 10 --json` |
 | `run_status` | `agentic-id runs show <run id>` (`agentic-id runs` lists them; `--status running\|paused\|finished`) |
 | `run_results` | `agentic-id runs results <run id> --out results.csv [--wait]` |
 | `run_cancel` / `run_resume` | `agentic-id runs cancel <run id>` / `agentic-id runs resume <run id> [--max-credits N]` |

@@ -14,20 +14,24 @@ the only guard.
 ## Before the first paid call
 
 1. Read the input (pasted rows or a file). You cannot run shell commands, so you work rows through
-   the hosted tools. If there are more than about 100 rows, stop and tell the caller that a file
+   the hosted tools. If there are more than about 50 rows, stop and tell the caller that a file
    that size is better cleaned first with the `agentic-id` CLI (the `clean-a-list` skill, or
    `/agentic-id:agentic-id-clean-list`), then hand you the cleaned rows.
 2. Work out the plan's worst-case cost from the prices: validate 1 per email, resolve up to 1 per
    row, enrich 2 per person, find `limit x 2` per account, discover 1 per account plus 2 per
    person, lookalike 1 per account.
-3. Work out the budget. If the caller gave one as a number of credits, use it. If not, use a
-   ceiling of 10 credits and cut the plan to fit; never go above that without an explicit number
-   from the caller. "Go ahead" or a count of companies is not a budget.
+3. Work out the budget. If the caller gave one as a number of credits, use it. If not, and the
+   whole plan fits in 10 credits, go ahead within 10. If the plan costs more and no number was
+   given, do not cut it quietly: do the free steps, run only what fits in 10 credits, and lead your
+   answer with the full plan's cost and one question for the caller to ask the user ("The whole
+   list needs up to 64 credits. OK to spend up to 64?"). Never go above 10 without an explicit
+   number from the caller. "Go ahead" or a count of companies is not a budget.
 4. Write the plan, one line per step with its most credits, and the total against the budget, then
    start. If the plan is bigger than the budget, say what you cut.
 
 If a tool answers that the user is not signed in, or the tools fail to connect, stop and report
-that the user needs to open `/mcp`, select agentic-id and choose Authenticate.
+that the user needs to sign in to the `agentic-id` server (Claude Code: `/mcp`, select agentic-id,
+Authenticate; Cursor: Cursor Settings, MCP, sign in next to agentic-id).
 
 ## Run
 
@@ -47,7 +51,7 @@ that the user needs to open `/mcp`, select agentic-id and choose Authenticate.
    when few people come back. Flag people marked `employment.status: "unconfirmed"`. Leave
    `effort` at its default; ask again at `effort: "high"` only when the caller agreed to it and
    it fits what is left of the budget.
-5. **Discover or lookalike**, only if asked: `count_only: true` first for discover; show the
+5. **Discover or lookalike**, only if asked: `preview: true` (free) first for discover; show the
    shared profile for lookalike.
 
 Before each paid call, check what is left of the budget and set `max_credits` to no more than

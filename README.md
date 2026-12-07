@@ -131,7 +131,7 @@ The hosted MCP server, which the Claude Code plugin connects to:
 | `topup` | A secure payment link to buy credits ($0.05 each, 100 to 200,000 at a time). Nothing is charged until you pay; the credits land seconds after | Free to ask |
 | `run_status`, `run_results`, `run_export`, `run_cancel`, `run_resume` | Follow a big ask that carries on as a run: where it stands, the next results, a CSV link, stop it, carry on after a pause | Free (resuming spends again) |
 
-Every paid tool takes `preview: true`: free, it says what the call would do and the most it could cost, with a plan you can run within 30 minutes. A call bigger than one answer (more than 25 people, 500 accounts or 1,000 emails, up to 50,000) or slower than a few seconds carries on as a run: you get the first results and a run ID right away, and the rest keeps coming.
+Every paid tool takes `preview: true`: free, it says what the call would do and the most it could cost, with a plan you can run within 30 minutes. A call bigger than one answer (more than 25 people, 500 accounts or 1,000 emails, up to 50,000) or slower than about 10 seconds (20 in the CLI) carries on as a run: you get the first results and a run ID right away, and the rest keeps coming.
 
 The CLI adds what a remote server cannot do on your computer: whole CSV files in and out (`--file`), free worst-case estimates (`agentic-id estimate`), many-row de-duplication, a run's results written to a CSV file, and API keys for scripts (`agentic-id keys`).
 
@@ -194,12 +194,12 @@ Single lookups:
 
 ```bash
 agentic-id resolve --domain hubspot.com
-agentic-id find hubspot.com --role "VP Marketing" --limit 2 --max-credits 4
+agentic-id find tallpinesoftware.com --title "VP Marketing" --limit 2 --max-credits 4
 agentic-id discover --country DE --industry software --min 100 --max 2000 --count    # a count is free
 agentic-id discover "mid-size diagnostic imaging centres in Texas" --preview    # how it was read, what it could cost (free)
 agentic-id discover --plan <plan id from the preview> --max-credits 200          # run exactly what was previewed
 agentic-id discover --naics 621512 --country US --min-trust B --max-accounts 50 --max-credits 50
-agentic-id estimate find hubspot.com --role "VP Marketing" --limit 5        # the most it could cost
+agentic-id estimate find tallpinesoftware.com --title "VP Marketing" --limit 5        # the most it could cost
 ```
 
 Each company shows its industry, NAICS codes when known, whether its size rests on one source only, and Agentic ID's trust grade (A best, D worst) with a one-line reason. `--min-trust B` leaves out anything below B, free.
@@ -276,7 +276,7 @@ Every surface accepts a signed-in iCustomer account or an API key. Each signed-i
 
 | You are | Use | How |
 |---|---|---|
-| A person in Claude Code | Sign-in | Ask Claude to sign you in, or type `/agentic-id:agentic-id-login` |
+| A person in Claude Code | Sign-in | Type `/mcp`, select `plugin:agentic-id:agentic-id` and choose **Authenticate** (`/agentic-id:agentic-id-login` shows the steps) |
 | A person at a terminal | Sign-in | `agentic-id login`. Kept in `~/.agentic-id/session.json`, readable by you only; renews itself for 30 days |
 | A script, CI job or headless agent | API key (`ic-live-...`) | Make one while signed in: `agentic-id keys create --name ci` (shown once). Then `AGENTIC_ID_API_KEY`, or the file named in `AGENTIC_ID_API_KEY_FILE`. A key, when set, is used instead of a sign-in |
 

@@ -7,7 +7,8 @@
 #   5. the Claude plugin directory's pre-submission checks (test/directory-check.mjs), with the rules
 #      for an organization that is not Verified: nothing in the plugin runs on the user's computer
 #   6. test/hosts-check.mjs: the Claude Code, Codex and Cursor packagings agree (name, version, MCP)
-#   7. unit tests for the agentic-id CLI (cli/), which is published to npm and not bundled in the plugin
+#   7. test/copy-check.mjs: rules that once said different things in different files say one thing
+#   8. unit tests for the agentic-id CLI (cli/), which is published to npm and not bundled in the plugin
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -88,6 +89,13 @@ if node "$ROOT/test/hosts-check.mjs" 2>&1 | sed 's/^/        /'; [ "${PIPESTATUS
   pass "manifests, marketplaces and MCP files agree"
 else
   fail "hosts check"
+fi
+
+echo "== copy rules (one wording per rule across skills, commands, CLI and README)"
+if node "$ROOT/test/copy-check.mjs" 2>&1 | sed 's/^/        /'; [ "${PIPESTATUS[0]}" -eq 0 ]; then
+  pass "no drifted copy"
+else
+  fail "copy check"
 fi
 
 echo "== eval suite (static: cases, graders, mocks; no model calls)"

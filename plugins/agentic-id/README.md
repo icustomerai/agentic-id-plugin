@@ -88,15 +88,19 @@ before it buys, and to tell you what was charged.
 1. Install the plugin. There are no options to fill in:
 
    ```
-   /plugin install agentic-id --marketplace icustomerai/agentic-id-plugin
+   /plugin marketplace add icustomerai/agentic-id-plugin
+   /plugin install agentic-id@agentic-id
    ```
 
 2. Sign in: type `/mcp`, select `plugin:agentic-id:agentic-id`, and choose **Authenticate**. Your
    browser opens the iCustomer sign-in page; when it says you are signed in, go back to Claude
    Code. `/agentic-id:agentic-id-login` repeats these steps.
-3. Check it: `/mcp` shows agentic-id as connected.
-4. Ask Claude something like "Who are the VP-level marketing people at tallpinesoftware.com? Two
-   people, at most 4 credits."
+3. Check it: run `/agentic-id:agentic-id-status`. It makes one free call and tells you that you are
+   connected and how many credits you have. A new workspace starts with free credits.
+4. Try it:
+   - "Is jordan.lee@tallpinesoftware.com a real address?" (1 credit)
+   - "Who are the VP-level marketing people at tallpinesoftware.com? Two people, at most 4
+     credits."
 
 Each signed-in account has a workspace and a credit wallet of its own.
 
@@ -149,7 +153,7 @@ doesn't load them when you use the plugin.
 | The tools are missing | `/mcp`: check that agentic-id is connected |
 | `credits.insufficient` | The workspace balance can't cover the call. Ask Claude to buy credits: you get a secure payment link, and nothing is charged until you pay |
 | `rate_limited` | Wait a moment and try again |
-| `source.unavailable` | A data source behind Agentic ID was down. Nothing was charged for it; try later |
+| `source.unavailable` | A data source behind Agentic ID was down. You pay only for results that came back; try later |
 
 ## Support and license
 
