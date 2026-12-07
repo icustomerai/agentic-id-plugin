@@ -6,13 +6,18 @@ All notable changes to this marketplace and the `agentic-id` plugin (named `ones
 ## Unreleased
 
 ### Fixed
-- **Plugin directory: files outside the allowed list.** The directory refused 0.10.0 because the
-  plugin's `LICENSE` has no extension, which it reads as a program. It is now `LICENSE.md`; the
-  three manifests already say `"license": "MIT"`.
+- **Plugin directory: files outside the allowed list.** The directory refused 0.10.0 for `mcp.json`:
+  its server carried an OAuth extension, and another tool's MCP list may hold only plain remote
+  servers. `mcp.json` now has just `type` and `url`; Codex signs in with `codex mcp login agentic-id`.
+  `LICENSE` is now `LICENSE.md` as a precaution, since a file with no extension is not on the
+  accepted list; the three manifests already say `"license": "MIT"`.
+- **Plugin directory: images.** The automated review can't check images and refused
+  `.claude-plugin/icon.png`. The icon moved to `assets/icon.png`, outside the plugin; the listing icon
+  is uploaded in the portal, and the Cursor manifest no longer sets `logo`.
 - **Plugin directory: install commands.** The repository README links the CLI's npm page
   instead of showing `npm install -g agentic-id`, as the directory asks.
-- `test/directory-check.mjs` now blocks files with no extension (LICENSE included) and install
-  commands in the README or plugin text, so neither comes back.
+- `test/directory-check.mjs` now blocks files with no extension, install commands, images or fonts
+  in the plugin, and other tools' MCP lists that are not plain remote servers, so none comes back.
 
 ## 0.10.0 - 2026-11-29
 

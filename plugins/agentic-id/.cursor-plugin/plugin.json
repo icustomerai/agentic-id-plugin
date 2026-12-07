@@ -7,7 +7,6 @@
   "repository": "https://github.com/icustomerai/agentic-id-plugin",
   "license": "MIT",
   "keywords": ["agentic-id", "b2b", "enrichment", "identity", "email-validation", "prospecting", "gtm", "mcp"],
-  "logo": ".claude-plugin/icon.png",
   "skills": "./skills/",
   "agents": "./agents/",
   "commands": "./commands/",
