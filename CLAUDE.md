@@ -38,8 +38,9 @@ change is done; a failure there is a failure, not a warning to explain away.
 1. **Nothing runs on the user's computer.** No hooks, no MCP server started as a command, no
    `headersHelper`, no scripts or executables in the plugin folder, no inline shell (`` !`cmd` `` or a
    ` ```! ` block) in skills or commands, `allowed-tools` only `Read`, `Grep`, `Glob`, `LS`. Files in
-   the plugin folder are Markdown, text, JSON, YAML or PNG/JPEG/GIF/WebP/ICO images only. The CLI
-   lives in `cli/`, outside the plugin, and is never bundled.
+   the plugin folder are Markdown, text, JSON, YAML or PNG/JPEG/GIF/WebP/ICO images only, and every
+   file has an extension: the directory refused 0.10.0 for an extensionless `LICENSE` (2026-12-03),
+   so the licence is `LICENSE.md`. The CLI lives in `cli/`, outside the plugin, and is never bundled.
 2. **Name tools by their short name** (`validate`, `resolve`, ...). Never write
    `mcp__plugin_agentic-id_agentic-id__<tool>` or any `mcp__...` in skills, agents or commands: only
    Claude Code builds that name (MCP_TOOL_NAME_CLAUDE_CODE_ONLY). An agent leaves `tools` out and
@@ -47,8 +48,10 @@ change is done; a failure there is a failure, not a warning to explain away.
    run under `claude plugin eval`.
 3. **No download-and-execute text** anywhere the directory reads: every text file in the plugin and
    the repository `README.md` (RUNTIME_FETCH_EXEC). No `npx`, `bunx`, `uvx`, `pnpm dlx`, `yarn dlx`,
-   `pipx run`, `curl ... | sh`, `bash <(curl ...)`, `iwr ... | iex`, or `$(...)` on a `curl` line. To
-   install the CLI, show `npm install -g agentic-id` or link https://www.npmjs.com/package/agentic-id.
+   `pipx run`, `curl ... | sh`, `bash <(curl ...)`, `iwr ... | iex`, or `$(...)` on a `curl` line. No
+   install commands either (`npm install -g`, `pip install`, `brew install`, ...): the directory flagged
+   `npm install -g agentic-id` in the repository README and asks to point to the tool's own install
+   instructions instead. To install the CLI, link https://www.npmjs.com/package/agentic-id.
 4. **The name stays `agentic-id`.** The directory flags it as close to other listings
    (NAME_CONFUSABLE); we keep it and appeal (decided 2026-11-30). Do not change `name`, `displayName`
    or `author.name` without the founders: a rename changes every command prefix, and once live it
