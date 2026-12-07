@@ -14,8 +14,8 @@
 // nothing in the plugin may run on the user's computer. No command hooks (of any type), no MCP server
 // started as a local command, no inline shell (!`cmd` or a ```! block) in commands or skills, no
 // allowed-tools beyond plain Read, Grep, Glob and LS, and no file that is not Markdown, text, JSON,
-// YAML or a PNG, JPEG, GIF, WebP or ICO image. A file with no extension, LICENSE included, is not text
-// to the portal.
+// YAML, each with an extension (LICENSE included). No images or fonts either: the automated review
+// can't check them and accepts them only as they are in the live version.
 //
 // Results use the portal's words:
 //   BLOCK  the portal won't accept the submission until it's fixed
@@ -165,6 +165,10 @@ for (const file of files) {
   if (st.size > 5 * MiB) add('STOP', 'File over 5 MiB', r);
   else if (!media && st.size > 256 * KiB) add('HOLD', 'File over 256 KiB', `${r} (${(st.size / KiB).toFixed(0)} KiB)`);
   if (binary && !media) add('HOLD', "Binary file the validator can't inspect", r);
+  // AUTO_REFUSED: the portal refused 0.10.0 (ba32779, 2026-12-08) for .claude-plugin/icon.png, "Images or
+  // fonts that can't be checked": it accepts an image or font only as it is in the live version, and
+  // nothing is live yet. The listing icon is uploaded in the portal; the file is kept in assets/.
+  if (media) add('BLOCK', "Image or font the automated review can't check (AUTO_REFUSED); keep it out of the plugin", r);
   if (ext === '.mcpb' || ext === '.dxt') add('HOLD', 'Bundled MCP server not inspected', r);
   if (/\.lfs\b|^version https:\/\/git-lfs/.test(binary ? '' : buf.subarray(0, 200).toString('utf8'))) add('BLOCK', 'Git LFS pointer file', r);
 
@@ -454,6 +458,23 @@ if (!verified) {
     if (cfg?.headersHelper) add('BLOCK', `headersHelper runs a command; ${UNVERIFIED}`, `mcpServers.${server}`);
   }
 
+  // Another tool's MCP server list (mcp.json, for Codex and Cursor). The portal refused 0.10.0 (5b55140,
+  // 2026-12-07) for mcp.json, "Files outside the allowed list ... Claude Code can load it as settings, a
+  // command, or an agent", because its server had an OAuth extension. Such a list can stay only if every
+  // server is a plain remote one: type and url, a public https address, no oauth, no ${...}.
+  for (const file of files.filter((f) => f.endsWith('.json') && basename(f) !== '.mcp.json' && !f.endsWith(`${sep}.claude-plugin${sep}plugin.json`))) {
+    let data = null;
+    try { data = JSON.parse(read(file)); } catch { continue; }
+    const list = data && typeof data.mcpServers === 'object' && !Array.isArray(data.mcpServers) ? data.mcpServers : null;
+    if (!list) continue;
+    for (const [server, cfg] of Object.entries(list)) {
+      const extra = Object.keys(cfg ?? {}).filter((k) => !['type', 'url'].includes(k));
+      const raw = JSON.stringify(cfg ?? {});
+      if (extra.length || !/^https:\/\//.test(cfg?.url ?? '') || /oauth/i.test(raw) || raw.includes('${'))
+        add('BLOCK', `Another tool's MCP list may hold only plain remote servers: type and url, https, no oauth, no \${...}; ${UNVERIFIED} otherwise`, `${rel(file)} mcpServers.${server}${extra.length ? `: ${extra.join(', ')}` : ''}`);
+    }
+  }
+
   for (const file of files.filter((f) => /\/(commands|skills|agents)\//.test(f) && f.endsWith('.md'))) {
     const text = read(file);
     // LOCAL_CODE_INLINE_SHELL: !`cmd`, or a fenced block opened with ```!
@@ -482,9 +503,9 @@ if (!verified) {
     const isImage = OK_IMAGE.has(ext);
     const head = buf.subarray(0, 2).toString('latin1');
     let why = '';
-    // The portal refused 0.10.0 (2026-12-03) for plugins/agentic-id/LICENSE: "Files outside the allowed
-    // list accepted only from Verified organizations". No extension reads as a program, whatever the name.
-    if (!isImage && ext === '') why = 'no extension (the portal reads it as a program; name it e.g. LICENSE.md)';
+    // A file with no extension is not on the portal's accepted list (Markdown, text, JSON, YAML, images),
+    // whatever its name. Precaution: the 2026-12-03 refusal named mcp.json, not LICENSE.
+    if (!isImage && ext === '') why = 'no extension (not on the accepted list; name it e.g. LICENSE.md)';
     else if (!isImage && !OK_TEXT.has(ext)) why = `type ${ext}`;
     else if (head === '#!') why = 'starts with #!';
     else if (!isImage && buf.includes(0)) why = 'holds a NUL byte';

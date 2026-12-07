@@ -29,7 +29,9 @@ change is done; a failure there is a failure, not a warning to explain away.
 - Skills work on all three hosts. Commands and the agent work in Claude Code and Cursor only; Codex has
   neither. Anything a Codex user needs goes in a skill, never only in a command or the agent.
 - Change one, change all: name, version, description, server URL. `.mcp.json` and `mcp.json` list the
-  same servers and URLs; `mcp.json` keeps `"type": "streamable-http"` and its `$schema`.
+  same servers and URLs; `mcp.json` keeps `"type": "streamable-http"` and its `$schema`,
+  and each server has only `type` and `url`: no `extensions` or oauth block, no `${...}`. The directory
+  refused `mcp.json` with an OAuth extension (2026-12-07); Codex signs in with `codex mcp login agentic-id`.
 - **Version bump** touches every file `test/hosts-check.mjs` lists: the three plugin manifests, the
   three marketplaces, `package.json` and `CLIENT` in `cli/lib/client.mjs`. Add a `CHANGELOG.md` entry.
 
@@ -38,9 +40,11 @@ change is done; a failure there is a failure, not a warning to explain away.
 1. **Nothing runs on the user's computer.** No hooks, no MCP server started as a command, no
    `headersHelper`, no scripts or executables in the plugin folder, no inline shell (`` !`cmd` `` or a
    ` ```! ` block) in skills or commands, `allowed-tools` only `Read`, `Grep`, `Glob`, `LS`. Files in
-   the plugin folder are Markdown, text, JSON, YAML or PNG/JPEG/GIF/WebP/ICO images only, and every
-   file has an extension: the directory refused 0.10.0 for an extensionless `LICENSE` (2026-12-03),
-   so the licence is `LICENSE.md`. The CLI lives in `cli/`, outside the plugin, and is never bundled.
+   the plugin folder are Markdown, text, JSON or YAML only, each with an extension (so the licence is
+   `LICENSE.md`). No images or fonts: the automated review can't check them and accepts them only as
+   they are in the live version (AUTO_REFUSED for `.claude-plugin/icon.png`, 2026-12-08). The listing
+   icon is uploaded in the portal; the file is kept at `assets/icon.png`, outside the plugin, and the
+   Cursor manifest sets no `logo`. The CLI lives in `cli/`, outside the plugin, and is never bundled.
 2. **Name tools by their short name** (`validate`, `resolve`, ...). Never write
    `mcp__plugin_agentic-id_agentic-id__<tool>` or any `mcp__...` in skills, agents or commands: only
    Claude Code builds that name (MCP_TOOL_NAME_CLAUDE_CODE_ONLY). An agent leaves `tools` out and
