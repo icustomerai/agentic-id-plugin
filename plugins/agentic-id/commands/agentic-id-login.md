@@ -19,8 +19,5 @@ available, and suggest two things to try, for example:
 - "Is jordan.lee@tallpinesoftware.com a real address?" (`validate`, 1 credit)
 - "Who leads marketing at tallpinesoftware.com? Two people, at most 4 credits." (`find`)
 
-If they also use the optional `agentic-id` command-line tool, it has its own sign-in: they run
-`agentic-id login` in a terminal (and `agentic-id logout` to end it).
-
 Never ask the user for a password, a code or an API key in the chat: sign-in happens only in the
 browser.

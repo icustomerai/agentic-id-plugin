@@ -111,18 +111,12 @@ The same folder also installs as a Codex plugin and as a Cursor plugin; there yo
 `agentic-id` MCP server the way that host does it. Commands and the agent are Claude Code and
 Cursor only; the skills work in all three.
 
-## The optional CLI: files and estimates
+## Big files
 
-The hosted server answers one lookup or one batch at a time. It does not read CSV files or give a
-cost estimate before a call. For those there is
-a separate, optional command-line tool, `agentic-id`, published on npm:
-https://www.npmjs.com/package/agentic-id (Node.js 18 or later). The plugin does not install it.
-Its documentation is in the CLI section of this repository's README:
-https://github.com/icustomerai/agentic-id-plugin#cli.
-
-If it is installed, Claude can use it for whole files (dry run first, then a run with a credit
-cap, writing a new file next to yours), and for `agentic-id estimate`. Claude Code asks you before each command. The CLI has its
-own sign-in, `agentic-id login`.
+The plugin works lists through the hosted tools, about 50 rows at a time, and Claude never runs a
+program on your computer for it. For a whole large file, iCustomer also publishes a separate
+command-line tool that you install and run yourself; it is not part of this plugin, and the plugin
+never runs it. Its page: https://www.npmjs.com/package/agentic-id.
 
 ## What the plugin sends and stores
 

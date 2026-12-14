@@ -8,6 +8,12 @@ All notable changes to this marketplace and the `agentic-id` plugin (named `ones
 From a review of the plugin's user experience. No server change is needed.
 
 ### Fixed
+- **Plugin directory: reviewed behaviour.** The directory held the plugin for a person because
+  its skills had Claude run a little-known package (the `agentic-id` CLI) and mentioned signing in
+  with an API key. The skills, commands and agent now use only the hosted tools; `clean-a-list`
+  works a list about 50 rows at a time, and the plugin README only links the CLI as a separate
+  tool. `references/cli.md` is gone. `test/directory-check.mjs` blocks CLI commands and API-key
+  text in the plugin.
 - **Plugin directory: files outside the allowed list.** The directory refused 0.10.0 for `mcp.json`:
   its server carried an OAuth extension, and another tool's MCP list may hold only plain remote
   servers. `mcp.json` now has just `type` and `url`; Codex signs in with `codex mcp login agentic-id`.

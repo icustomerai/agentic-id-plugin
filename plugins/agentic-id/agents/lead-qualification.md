@@ -14,9 +14,8 @@ the only guard.
 ## Before the first paid call
 
 1. Read the input (pasted rows or a file). You cannot run shell commands, so you work rows through
-   the hosted tools. If there are more than about 50 rows, stop and tell the caller that a file
-   that size is better cleaned first with the `agentic-id` CLI (the `clean-a-list` skill, or
-   `/agentic-id:agentic-id-clean-list`), then hand you the cleaned rows.
+   the hosted tools. If there are more than about 50 rows, work the first 50 and tell the caller
+   that a bigger list is better cleaned first (the `clean-a-list` skill) and handed to you in parts.
 2. Work out the plan's worst-case cost from the prices: validate 1 per email, resolve up to 1 per
    row, enrich 2 per person, find `limit x 2` per account, discover 1 per account plus 2 per
    person, lookalike 1 per account.

@@ -15,7 +15,4 @@ Check the connection for the user and answer in two lines at most.
 
 Never make a paid call to test the connection.
 
-If they use the optional `agentic-id` command-line tool, `agentic-id doctor` checks its own sign-in,
-the server and what it can read. Run it only if they ask (check first with `agentic-id --version`).
-
 Never ask the user to paste an API key, password or code into the chat.

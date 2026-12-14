@@ -90,8 +90,8 @@ linked for review, never merged.
 
 **Duplicates in a short list.** There is no batch resolve. Call `resolve` once per row and group
 the rows by the `id` that comes back: two rows with the same `id` are the same person or company.
-Agree the budget first (up to 1 credit per row). For a CSV file, use the CLI's
-`agentic-id resolve --file` instead (see [cli.md](cli.md)); it writes a `same_id_as_row` column.
+Agree the budget first (up to 1 credit per row). For a list or CSV, follow the `clean-a-list`
+skill.
 
 ## enrich
 
@@ -302,10 +302,8 @@ What `status` means, in words the user understands:
 
 | Need | Use |
 | --- | --- |
-| A cost estimate before calling | The prices in the `agentic-id-credits` skill; `preview: true` on the call itself; `agentic-id estimate` (CLI) |
-| A whole CSV file (validate, resolve, enrich, report) | `agentic-id <command> --file ... --dry-run`, then with `--max-credits` (CLI) |
-| Sign in, check the connection | `/mcp` in Claude Code; for the CLI, `agentic-id login` and `agentic-id doctor` |
-| Make, list or revoke API keys | `agentic-id keys` (CLI, signed in). The user runs it; the key is shown to them once |
+| A cost estimate before calling | `preview: true` on the call itself (free); the prices in the `agentic-id-credits` skill |
+| A whole CSV file | The `clean-a-list` skill: read the file, work about 50 rows at a time with the tools above |
+| Sign in, check the connection | `/mcp` in Claude Code (`/agentic-id:agentic-id-status`); in another host, its MCP settings |
 
-Check the CLI is installed with `agentic-id --version` before relying on it. If it is not, the
-user can install it from npm: https://www.npmjs.com/package/agentic-id.
+Never run a command-line tool or script for Agentic ID.

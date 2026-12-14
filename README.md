@@ -181,7 +181,7 @@ Install it from npm and run it in any terminal. You do not need Claude Code. It 
 agentic-id --version
 ```
 
-The Claude Code plugin does not bundle the command. With both installed, the plugin's skills use the CLI for CSV files, credits and estimates, and Claude Code asks you before each command it runs. From a checkout of this repository, run `cli/agentic-id`.
+The CLI is separate from the Claude Code plugin: the plugin does not bundle it, and its skills never run it. You run it yourself for big files. From a checkout of this repository, run `cli/agentic-id`.
 
 ```bash
 agentic-id login      # browser sign-in with your iCustomer account
