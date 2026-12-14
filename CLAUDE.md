@@ -71,6 +71,11 @@ change is done; a failure there is a failure, not a warning to explain away.
    is not enough. Wording changes to that section need the founders' sign-off. Agentic ID is an
    identity registry, not a data vendor; say so, and never describe it as selling data.
 8. Paths in manifests start with `./` (or are plain relative), stay inside the plugin, never `..`.
+9. **Claude never runs the CLI or uses an API key from the plugin.** The directory holds a plugin for
+   a person when it has Claude run a little-known package or sign in with a key (review flag,
+   2026-12-10). Skills, commands and the agent use the hosted tools only; lists go through the
+   `clean-a-list` skill about 50 rows at a time. The plugin README may link the CLI's npm page as a
+   separate tool the user runs; nothing in the plugin tells Claude to run, install or check for it.
 
 Listing-only keys are fine: `privacyPolicyUrl` in the Claude manifest is read by the directory and
 ignored by Claude Code (UNKNOWN_KEY, no action).

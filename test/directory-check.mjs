@@ -427,6 +427,20 @@ for (const file of fetchScan) {
   });
 }
 
+// Reviewed behaviour: a plugin that has Claude run a little-known package or sign in with a key is
+// held for a person (directory review, 2026-12-10: "running a little-known package", "signing in
+// with a key"). Skills, commands and the agent never tell Claude to run the agentic-id CLI, check
+// for it or use an API key; the plugin README may only link the CLI's npm page.
+const CLI_RUN = [
+  /`agentic-id\s+(--version|-v|login|logout|doctor|keys|workspace|topup|estimate|validate|resolve|enrich|find|discover|lookalike|facts|ledger|runs|report|usage|credits)\b/,
+  /\bAGENTIC_ID_API_KEY\b/,
+];
+for (const file of files.filter((f) => /\.md$/i.test(f) && !/\/evals\//.test(f))) {
+  read(file).split('\n').forEach((line, i) => {
+    if (CLI_RUN.some((re) => re.test(line))) add('BLOCK', 'Plugin text runs the CLI or uses an API key; use the hosted tools only (reviewed behaviour: little-known package, key sign-in)', `${relative(ROOT, file)}:${i + 1}`);
+  });
+}
+
 // Business contacts without sources, basis and opt-out: the tools return named people's work
 // contact channels, so the plugin README must state where the data comes from, the legal basis,
 // and how a listed person is removed (an e-mail or form address; a privacy-policy link alone does

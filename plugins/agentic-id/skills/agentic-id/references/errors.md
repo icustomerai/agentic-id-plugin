@@ -1,8 +1,7 @@
 # Agentic ID errors
 
 An error from the hosted tools carries a code, a message and usually a `fix` line that says what
-to do. In MCP the result is marked as an error; the CLI prints the same JSON and exits non-zero
-(see [cli.md](cli.md#exit-codes)).
+to do. The result is marked as an error.
 
 ## Refused before anything was charged
 
@@ -11,7 +10,7 @@ to do. In MCP the result is marked as an error; the CLI prints the same JSON and
 | `request.invalid` | 400 | A missing, unknown or contradictory argument; `issues` lists each one | Fix what it names and call again |
 | `find.persona_unreadable` | 400 | No job title, seniority or function could be read | Ask which roles matter |
 | `lookalike.no_profile` | 400 | The seeds share nothing readable | Use 3 or more domains of a similar kind |
-| `credits.insufficient` | 402 | The wallet cannot cover the call (`available_credits` says what is left) | Stop and tell the user. Do not retry. Offer to buy credits: the `topup` tool (CLI: `agentic-id topup <credits>`) returns a payment link for the user to open |
+| `credits.insufficient` | 402 | The wallet cannot cover the call (`available_credits` says what is left) | Stop and tell the user. Do not retry. Offer to buy credits: the `topup` tool returns a payment link for the user to open |
 | `usage_limit_reached` | 402 | The workspace's session or weekly credit limit is used up (`limit` says which, `resets_at` when it frees up) | Tell the user when it frees up. Do not retry before then or split the call to get around it. The workspace owner sets the limits with iCustomer |
 | `topup.unavailable` | 503 | Buying credits is not available on this server | The user adds credits through their iCustomer account or team. Nothing was charged |
 | `purpose.not_allowed` / `purpose.mismatch` | 403 | The data may not be used for this purpose | Use the right `purpose`; do not relabel to get around it |
@@ -24,10 +23,8 @@ to do. In MCP the result is marked as an error; the CLI prints the same JSON and
 | `intent.unavailable` | 503 | Plain-language asks cannot be read right now | Use filters instead, or try later |
 | `plan.not_found` | 404 | No such plan | Preview again for a new `plan_id` |
 | `plan.expired` | 409 | The plan is more than 30 minutes old; a fresh preview comes with the error | Show the fresh quote; run its `plan_id` only with the user's yes (in apps that show the card, the user approves it there) |
-| `run.not_found` | 404 | No run with that ID in this workspace | Check the `run_id`; `agentic-id runs` lists them |
+| `run.not_found` | 404 | No run with that ID in this workspace | Check the `run_id` |
 | `run.not_finished` | 409 | The run is still going | Read what is ready with `run_results`, or check back later |
-| `key.not_found` | 404 | No active API key with that prefix | `agentic-id keys` lists them |
-| `key.limit_reached` | 409 | The workspace has as many active keys as it may | Revoke one no longer used, then make the new one |
 
 ## Sign-in and connection
 
@@ -35,8 +32,6 @@ to do. In MCP the result is marked as an error; the CLI prints the same JSON and
 | --- | --- | --- |
 | A 401, "not signed in", `auth.token_expired` | The sign-in is missing or ended | The user types `/mcp`, selects `plugin:agentic-id:agentic-id`, and chooses Authenticate. Never ask for a password, code or key in the chat |
 | The Agentic ID tools are not in your tool list | The server is not connected, or not signed in yet | Ask the user to open `/mcp` and check agentic-id. Do not answer from memory |
-| CLI exit code 2 | The CLI is not signed in | The user runs `agentic-id login` |
-| `auth.sign_in_required` (403) | API keys can be made or revoked only by a signed-in user, not with an API key | The user runs `agentic-id login` and unsets `AGENTIC_ID_API_KEY` for that command |
 
 ## Retry once at most
 
