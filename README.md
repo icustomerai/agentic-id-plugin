@@ -322,7 +322,7 @@ Full list: [references/errors.md](plugins/agentic-id/skills/agentic-id/reference
 
 ## Skills and evals
 
-The skills are plain Agent Skills and work in any agent that reads SKILL.md. Skill changes are tested with `claude plugin eval` against synthetic mocks (`plugins/agentic-id/evals/`), so evals need no API key, no credits and no real data.
+The skills are plain Agent Skills and work in any agent that reads SKILL.md. Skill changes are tested with `claude plugin eval` against synthetic mocks (`evals/`, kept outside the plugin folder), so evals need no API key, no credits and no real data.
 
 ```bash
 ./test/evals.sh                    # full suite
@@ -351,7 +351,7 @@ plugins/agentic-id/                 the Claude Code plugin: Markdown and JSON on
   skills/                           portable Agent Skills
   agents/lead-qualification.md      subagent
   commands/                         slash commands
-  evals/                            skill evals and tool mocks
+evals/                              skill evals and tool mocks (outside the plugin, so the directory doesn't scan them)
 cli/                                the agentic-id CLI and its API client (plain Node.js, no packages), published to npm
 docs/agents.md                      setup for Codex, Hermes, Pi and other agents
 docs/v3.md                          running against a local V3 stack

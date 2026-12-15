@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Runs the plugin's skill evals (plugins/agentic-id/evals) with `claude plugin eval`.
+# Runs the plugin's skill evals (evals/) with `claude plugin eval`. The evals live outside the
+# plugin folder so the directory doesn't scan them; this script copies the plugin and the evals
+# into .eval-plugin/ and runs there.
 #
 # The Agentic ID tools (the hosted server's: validate, resolve, enrich, find, discover, lookalike,
 # facts, ledger, feedback) answer from the mocks in evals/mocks/agentic-id/, so no sign-in, no
@@ -23,7 +25,11 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN="$ROOT/plugins/agentic-id"
+SRC="$ROOT/plugins/agentic-id"
+PLUGIN="$ROOT/.eval-plugin/agentic-id"
+rm -rf "$ROOT/.eval-plugin" && mkdir -p "$PLUGIN"
+cp -R "$SRC/." "$PLUGIN/"
+cp -R "$ROOT/evals" "$PLUGIN/evals"
 
 command -v claude >/dev/null || { echo "claude CLI not found"; exit 1; }
 

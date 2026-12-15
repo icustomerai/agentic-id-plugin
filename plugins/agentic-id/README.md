@@ -85,12 +85,8 @@ before it buys, and to tell you what was charged.
 
 ## Set up
 
-1. Install the plugin. There are no options to fill in:
-
-   ```
-   /plugin marketplace add icustomerai/agentic-id-plugin
-   /plugin install agentic-id@agentic-id
-   ```
+1. Add the plugin from the Claude plugin directory. There are no options to fill in. The
+   repository README has the other ways to add it.
 
 2. Sign in: type `/mcp`, select `plugin:agentic-id:agentic-id`, and choose **Authenticate**. Your
    browser opens the iCustomer sign-in page; when it says you are signed in, go back to Claude
@@ -107,16 +103,14 @@ Each signed-in account has a workspace and a credit wallet of its own.
 Never paste a password, code or API key into the chat. The skills tell Claude never to ask you
 for one.
 
-The same folder also installs as a Codex plugin and as a Cursor plugin; there you sign in to the
+The same folder also works as a Codex plugin and as a Cursor plugin; there you sign in to the
 `agentic-id` MCP server the way that host does it. Commands and the agent are Claude Code and
 Cursor only; the skills work in all three.
 
 ## Big files
 
 The plugin works lists through the hosted tools, about 50 rows at a time, and Claude never runs a
-program on your computer for it. For a whole large file, iCustomer also publishes a separate
-command-line tool that you install and run yourself; it is not part of this plugin, and the plugin
-never runs it. Its page: https://www.npmjs.com/package/agentic-id.
+program on your computer for it.
 
 ## What the plugin sends and stores
 
@@ -136,9 +130,6 @@ read.
 **On your computer.** The plugin stores nothing and runs no programs. Claude Code keeps the
 sign-in for the hosted server, as it does for any remote MCP server.
 
-The `evals/` folder in the repository holds test cases for `claude plugin eval`; Claude Code
-doesn't load them when you use the plugin.
-
 ## Errors you may see
 
 | Code | What to do |
@@ -151,7 +142,7 @@ doesn't load them when you use the plugin.
 
 ## Support and license
 
-Questions and issues: https://github.com/icustomerai/agentic-id-plugin/issues, or your iCustomer
-team. Source, changelog and integration guides for other agents are in the same repository.
+Questions and issues: open an issue in the plugin's GitHub repository, or ask your iCustomer team.
+Source, changelog and integration guides for other agents are in the same repository.
 
 MIT license, copyright iCustomer. See [LICENSE.md](LICENSE.md).

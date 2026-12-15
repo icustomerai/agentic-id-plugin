@@ -100,7 +100,7 @@ fi
 
 echo "== eval suite (static: cases, graders, mocks; no model calls)"
 if node "$ROOT/test/check-evals.mjs" 2>&1 | sed 's/^/        /'; [ "${PIPESTATUS[0]}" -eq 0 ]; then
-  pass "plugins/agentic-id/evals"
+  pass "evals (outside the plugin)"
 else
   fail "eval suite"
 fi

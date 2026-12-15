@@ -4,13 +4,13 @@
 // for a tool the hosted Agentic ID MCP server actually exposes, shaped like its answers (a one-line
 // summary, then JSON); every _tools.json lists exactly those tools with an input schema; nothing
 // looks like real PII.
-//   node test/check-evals.mjs [plugins/agentic-id/evals]
+//   node test/check-evals.mjs [evals]
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const EVALS = process.argv[2] ?? join(ROOT, 'plugins/agentic-id/evals');
+const EVALS = process.argv[2] ?? join(ROOT, 'evals');
 // The hosted server's tools (MCP ids mcp__plugin_agentic-id_agentic-id__<name>).
 const TOOLS = ['validate', 'resolve', 'enrich', 'find', 'discover', 'lookalike', 'facts', 'ledger', 'feedback', 'credits'];
 const GRADERS = {
