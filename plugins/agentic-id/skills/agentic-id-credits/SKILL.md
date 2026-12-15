@@ -20,7 +20,7 @@ follow them every time.
 | `resolve` | 1 per ID returned | an ID the workspace already holds, `unresolvable` |
 | `enrich` | 2 per person enriched, 1 per company | nothing found |
 | `find` | 2 per person returned, unconfirmed ones included | no match, repeats, IDs the workspace holds |
-| `discover` | 1 per account delivered, plus 2 per person | `count_only`, `preview`, accounts left out (below `min_trust` too) |
+| `discover` | 1 per account delivered, plus 2 per person | `preview` (or the old `count_only`), accounts left out (below `min_trust` too) |
 | `lookalike` | 1 per account delivered | seeds, accounts left out |
 | `facts`, `ledger`, `feedback`, the run tools (except what a resumed run then delivers) | never | always |
 
@@ -57,16 +57,14 @@ the arithmetic to the user before any call over 10 credits:
 "Find up to 5 people at each of 4 accounts: 4 x 5 x 2 = at most 40 credits. Go ahead with a
 40-credit cap?"
 
-If the `agentic-id` CLI is installed (`agentic-id --version`), `agentic-id estimate <command>
-[flags]` prints the same arithmetic for free, and `agentic-id <command> --file <csv> --dry-run`
-does it for a whole file.
+`preview: true` on the call itself gives the same worst case from the server, for free.
 
 ## 2. Count before you buy (free)
 
-`discover` with `count_only: true` says how many companies match. Always run it before a paid
-discover, even when the user already gave a budget. (`preview: true` is the newer name: the same
-count plus a quote and a plan. Either is free.) A count far above what the user wants means
-tighten the filters, not raise the budget.
+`discover` with `preview: true` says how many companies match, with a quote and a plan. Always
+run it before a paid discover, even when the user already gave a budget. It is free. (Older
+answers and prompts may say `count_only: true`: the same count, still accepted.) A count far
+above what the user wants means tighten the filters, not raise the budget.
 
 ## 3. Cap every paid call
 
@@ -81,8 +79,7 @@ tighten the filters, not raise the budget.
   `contact_filters.per_account` on discover, `max_accounts` on lookalike. Past 25 people or 500
   accounts (up to 50,000) the call carries on as a run, still within `max_credits`: a run that
   reaches its cap pauses, and resuming it with a higher cap needs the user's number.
-- For a large job, run a sample first (one account, `limit: 3`, or `--limit-rows 20` on a file
-  with the CLI), read the real price, then scale with the user's yes.
+- For a large job, run a sample first (one account, `limit: 3`, or the first 20 rows of a list), read the real price, then scale with the user's yes.
 - `credits.insufficient`: the wallet cannot cover it. Stop; do not retry. Offer to buy credits
   (below).
 
@@ -165,8 +162,8 @@ and cap the call at no more than that. When the budget is spent, stop and ask.
   Use it for "how many credits do I have", "what did I spend" and "what was that charge for".
 - Lead with its first line (what is available), then what the user asked about. Report
   `available`, not `balance`: held credits belong to calls still running.
-- Only if the `credits` tool is not there (an older server): `agentic-id workspace` if the CLI is
-  installed, or the user's iCustomer account.
+- Only if the `credits` tool is not there (an older server): the user can see it in their
+  iCustomer account.
 - Never guess a balance, and never conclude "nothing was spent" from your own memory of the
   session. Before a job over about 50 credits, check the balance if you can.
 
@@ -175,7 +172,7 @@ and cap the call at no more than that. When the budget is spent, stop and ask.
 When the user wants more credits, or a call stopped on `credits.insufficient`:
 
 - Ask how many if they did not say (100 to 200,000; one credit is $0.05, so 1,000 is $50).
-- Call the `topup` tool with `credits` (CLI: `agentic-id topup <credits>`). It charges nothing and
+- Call the `topup` tool with `credits`. It charges nothing and
   returns a link to a secure payment page. Give the user the link and the amount; do not open it
   for them.
 - Never say the payment went through, or that credits were added, until the `credits` tool shows

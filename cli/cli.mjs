@@ -13,10 +13,11 @@ import * as ops from './lib/operations.mjs';
 
 export const HELP = `agentic-id <command> [flags]      Agentic ID from a terminal (${CLIENT})
 
-  validate <email...> [--domain acme.io]
+  validate <email...> [--domain tallpinesoftware.com]
   resolve  [--email e] [--linkedin url] [--name n] [--company c] [--domain d] [--spend]
   enrich   [--email e] [--linkedin url] [--name n] [--company c] [--domain d] [--fields title,work_email]
-  find     <domain> [--role "VP Marketing"]... [--seniority director+] [--country GB] [--limit 5] [--confirmed-only]
+  find     <domain> [--title "VP Marketing"]... [--seniority director+] [--function marketing]... [--country GB] [--limit 5] [--confirmed-only]
+           (no --title, --seniority or --function: everyone at the company; --role is the old name for --title)
   discover ["plain words, e.g. mid-size imaging centres in Texas"] [--ask "..."]
            [--industry software]... [--naics 621512]... [--sic 8071]... [--country GB]... [--min 100] [--max 2000]
            [--tech Snowflake] [--keyword k] [--title CTO]... [--seniority vp] [--per-account 1]
@@ -25,7 +26,7 @@ export const HELP = `agentic-id <command> [flags]      Agentic ID from a termina
   facts    <id>          every fact's level and the evidence behind it (free)
   ledger   <id>          the ID's history, hash chain re-checked (free)
   estimate <command> [the same flags]     the most it could cost, without calling (free)
-  workspace [n]          credits available, what was spent, the last n charges, recent credit purchases (free)
+  workspace [n]          credits available, what was spent, the last n charges, recent credit purchases (free; also: credits, usage)
   topup    <credits>     a payment link to buy credits ($0.05 each, 100 to 200,000); nothing is charged until you pay
   runs     [--status running|paused|finished] [--limit 20]    big or slow asks carry on as runs; list them (free)
   runs show <id>         where a run stands, in plain words (free)
@@ -71,7 +72,7 @@ const OPTIONS = {
   fields: { type: 'string' }, role: { type: 'string', multiple: true }, seniority: { type: 'string' }, limit: { type: 'string' },
   industry: { type: 'string', multiple: true }, country: { type: 'string', multiple: true }, min: { type: 'string' }, max: { type: 'string' },
   tech: { type: 'string', multiple: true }, keyword: { type: 'string', multiple: true }, title: { type: 'string', multiple: true },
-  'per-account': { type: 'string' }, 'max-accounts': { type: 'string' }, 'max-credits': { type: 'string' }, purpose: { type: 'string' }, kind: { type: 'string' },
+  'per-account': { type: 'string' }, function: { type: 'string', multiple: true }, 'max-accounts': { type: 'string' }, 'max-credits': { type: 'string' }, purpose: { type: 'string' }, kind: { type: 'string' },
   outcome: { type: 'string' }, field: { type: 'string' }, 'confirmed-only': { type: 'boolean' },
   preview: { type: 'boolean' }, plan: { type: 'string' }, ask: { type: 'string' }, 'min-trust': { type: 'string' }, naics: { type: 'string', multiple: true }, sic: { type: 'string', multiple: true },
   status: { type: 'string' }, wait: { type: 'boolean' }, format: { type: 'string' }, 'source-cap': { type: 'string' }, effort: { type: 'string' },
@@ -112,7 +113,7 @@ export function toArgs(cmd, args, f) {
       return { ...common, ...(hasPerson ? { contact: who } : { company: clean({ domain: f.domain, name: f.company }) }), ...clean({ fields: many(f.fields) }) };
     }
     case 'find':
-      return { ...common, account: clean({ domain: args[0] ?? f.domain }), ...clean({ roles: many(f.role), seniority: f.seniority, countries: many(f.country), limit: num(f.limit, 'limit'), include_unconfirmed: f['confirmed-only'] ? false : undefined }) };
+      return { ...common, account: clean({ domain: args[0] ?? f.domain }), ...clean({ title: [f.title, f.role].some((v) => v !== undefined) ? many([...(many(f.title) ?? []), ...(many(f.role) ?? [])]) : undefined, seniority: f.seniority, job_function: many(f.function), countries: many(f.country), limit: num(f.limit, 'limit'), include_unconfirmed: f['confirmed-only'] ? false : undefined }) };
     case 'discover': {
       const contact = clean({ job_title: many(f.title), job_level: f.seniority, per_account: num(f['per-account'], 'per-account'), include_unconfirmed: f['confirmed-only'] ? false : undefined });
       // Words after "discover" are a plain-language ask, the same as --ask.
@@ -635,7 +636,6 @@ export async function main(argv = process.argv.slice(2), io = { out: (s) => cons
   if (!cmd || f.help || cmd === 'help') return io.out(HELP), cmd || f.help ? 0 : 1;
   if (cmd === 'me' || cmd === 'status' || cmd === 'whoami') cmd = 'status';
   try {
-    if (cmd === 'usage') throw new Usage('The local usage log is gone. For credits and what was spent, run: agentic-id workspace');
     if (cmd === 'estimate') {
       const [target, ...rest] = args;
       const built = target && toArgs(target, rest, f);
@@ -683,7 +683,7 @@ export async function main(argv = process.argv.slice(2), io = { out: (s) => cons
       }
       return 0;
     }
-    if (cmd === 'credits') cmd = 'workspace';
+    if (cmd === 'credits' || cmd === 'usage') cmd = 'workspace';
     if (cmd === 'workspace') {
       const w = await ops.workspace(real, { recent: args[0] === undefined ? undefined : Number(args[0]) });
       if (f.json) io.out(JSON.stringify(w, null, 2));

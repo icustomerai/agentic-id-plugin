@@ -10,52 +10,42 @@ deleted, merged or imported for them.
 
 ## 0. Which route
 
-- **A pasted list of under about 50 rows:** use the hosted tools directly (step 4 below).
-- **A CSV file, or more rows:** the hosted server has no file tool. Use the `agentic-id` CLI,
-  which reads and writes the file itself, pays for repeats once and keeps the rows out of the
-  conversation. Check it is installed with `agentic-id --version` (Claude Code asks the user
-  before each command). If it is not installed, tell the user they can install it from npm
-  (https://www.npmjs.com/package/agentic-id) and stop there, or offer to work a sample of up to
-  about 50 rows with the hosted tools instead. Never paste a whole file through the conversation.
-  If the CLI says it is not signed in (exit code 2), the user runs `agentic-id login`.
+Everything here uses the hosted Agentic ID tools. Nothing is run on the user's computer.
 
-## 1. Look at the file first (free)
+- **A pasted list, or a CSV file of up to about 50 rows:** work it with the hosted tools (step 4).
+  To read a file, read its header and rows yourself; do not paste the rows back into the chat.
+- **More than about 50 rows:** offer to work the first 50 as a sample, and say that a whole large
+  file is better cleaned outside the chat. Agentic ID also has a separate command-line tool for big files, which the user installs and runs
+  themselves (see the plugin README). You never run it, install it or check for it.
 
-Read the header and a few rows. Then do two dry runs, which send nothing:
+## 1. Look at the list first (free)
 
-```bash
-agentic-id validate --file <path> --dry-run
-agentic-id resolve  --file <path> --dry-run
-```
+Read the header and a few rows. Work out, without calling anything:
+- the row count, and which columns hold work emails, LinkedIn URLs, names, companies and domains;
+- how many rows hold only personal data (gmail.com and the like): they are never sent;
+- the most each step could cost: validate 1 per distinct work email, resolve up to 1 per row.
 
-Each prints the rows, how many distinct lookups will really be sent, the columns it will read,
-and the most the run could cost. Tell the user: row count, the columns used (and any warning
-about a column that looks like emails but was not recognised), the estimate for each step, and
-what they get back. If the user already gave a budget in credits, go on within it; if not, ask
-for one and stop.
-
-If the columns are not found, name them with `--email-column`, `--linkedin-column`,
-`--name-column`, `--company-column` or `--domain-column`.
+Tell the user those numbers. If they already gave a budget in credits, go on within it; if not,
+ask for one and stop.
 
 ## 2. Sample, then run
 
-Run a sample first: `agentic-id validate --file <path> --limit-rows 20 --max-credits 20 --out
-<name>.sample.csv --json`. Read its summary: if most addresses are refused or `invalid`, tell
-the user before spending on the rest. Then the full run, each step writing a new file (`--out`):
-validate the original into `<name>.checked.csv`, then resolve that file into `<name>.clean.csv`,
-each with the agreed `--max-credits`. The caps of all steps add up to the budget or less.
+Start with a sample of up to 20 rows and read what comes back: if most addresses are refused or
+`invalid`, tell the user before spending on the rest. Then the rest of the list, within the
+agreed budget. The caps of all calls add up to the budget or less.
 
-The CLI never overwrites the input. Never overwrite the user's original file yourself either.
+If the user wants a file back, write a new file next to theirs (`<name>.clean.csv`) with the extra
+columns below, when your app can write files. Never overwrite the user's original file.
 
-If a run stops at its cap (exit code 3), the result file holds what was done and marks the rest
-`not_run` or `not_checked`: say how many rows were left and what it would cost to finish. The
-same holds when a run stops part-way on an error: the file still holds every row done so far, and
-only those were charged. Never call a partial run done.
+If you stop at the budget, say how many rows were left and what it would cost to finish. If a
+call fails part-way, say which rows were done; only those were charged. Never call a partial run
+done.
 
-If a data source behind Agentic ID was down, say so in one line and what was charged (often
-nothing).
+If a data source behind Agentic ID was down, say so in one line, with what was charged. Nothing is charged for what the down source did not deliver; results that did come back are charged as usual.
 
 ## 3. Read the result
+
+These are the columns to add when you write a file back, and the words to use in the chat.
 
 | Column | Values | Meaning |
 | --- | --- | --- |
@@ -64,14 +54,14 @@ nothing).
 | | `unknown` | No answer this time. Not a verdict against it; re-check later |
 | | `invalid` | Will bounce. Remove from sends |
 | | `rejected` | `email_reason` says why: personal mailbox, disposable, malformed |
-| | `not_checked` | The cap was reached before this row |
+| | `not_checked` | The budget ran out before this row |
 | `resolve_outcome` | `known`, `new` | Has an `agentic_id` |
 | | `review`, `conflict` | Needs a person to look; never auto-merge these |
 | | `unresolvable`, `skipped` | Not enough to identify, or only personal data |
 | `resolve_note` | a few words | Why a row has no ID: personal data only, a name alone, the cap was reached |
 | `same_id_as_row` | a data row number | This row is the same person or company as that earlier row. Data rows are counted from 1 under the header, so data row 3 is line 4 of the file |
 
-## 4. A short pasted list (hosted tools)
+## 4. Working the rows (hosted tools)
 
 - `validate` with `emails` (all of them in one call) and `max_credits` set to the number of
   addresses (1 each).
@@ -100,4 +90,4 @@ Do none of it without a yes.
 - Do not paste rows from the file into the chat beyond a short sample the user can already see,
   and never repeat a personal email address or phone number from the file: say "data row 7"
   instead.
-- Read only the header and the first few lines of a file to understand it; the CLI reads the rest.
+- Never run a command-line tool or a script to work the list. Agentic ID also has a separate command-line tool for big files, which the user installs and runs themselves (see the plugin README). You never run it, install it or check for it.

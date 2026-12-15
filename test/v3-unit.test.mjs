@@ -233,11 +233,24 @@ test('enrich: phone is refused, empties are skipped, repeats go once, big lists 
   assert.deepEqual(c.calls.at(-1).body, { company: { domain: 'acme.io' }, max_credits: 1 });
 });
 
-test('find: needs a company and a persona; the limit and cap are bounded', async () => {
+test('find: no persona asks for everyone at the company, as the hosted tool does; title and job_function pass through', async () => {
+  const c = fake();
+  await ops.find(c, { account: { domain: 'tallpinesoftware.com' } });
+  assert.deepEqual(c.calls[0].body, { account: { domain: 'tallpinesoftware.com' }, limit: 5, max_credits: 10 });
+  await ops.find(c, { account: { domain: 'tallpinesoftware.com' }, title: ['VP Marketing'], roles: 'vp marketing, Head of Growth', job_function: 'marketing', limit: 2 });
+  assert.deepEqual(c.calls[1].body, { account: { domain: 'tallpinesoftware.com' }, roles: ['VP Marketing', 'Head of Growth'], job_function: ['marketing'], limit: 2, max_credits: 4 });
+});
+
+test('cli find: --title and --function, and --role still works', async () => {
+  const c = fake();
+  await main(['find', 'tallpinesoftware.com', '--title', 'CTO', '--role', 'VP Eng', '--function', 'engineering', '--limit', '2'], { out: () => {}, err: () => {} }, c);
+  assert.deepEqual(c.calls[0].body, { account: { domain: 'tallpinesoftware.com' }, roles: ['CTO', 'VP Eng'], job_function: ['engineering'], limit: 2, max_credits: 4 });
+});
+
+test('find: needs a company; the limit and cap are bounded', async () => {
   const c = fake();
   assert.equal((await refused(() => ops.find(c, { roles: ['CTO'] }))).code, 'account_required');
   assert.equal((await refused(() => ops.find(c, { account: { domain: 'gmail.com' }, roles: ['CTO'] }))).code, 'not_a_company');
-  assert.equal((await refused(() => ops.find(c, { account: { domain: 'acme.io' } }))).code, 'find.persona_unreadable');
   assert.equal((await refused(() => ops.find(c, { account: { domain: 'acme.io' }, roles: ['CTO'], limit: 20 }))).code, 'cap_required');
   await ops.find(c, { account: { domain: 'https://Acme.io/team' }, roles: 'CTO, VP Eng', countries: ['UK'], limit: 3 });
   assert.deepEqual(c.calls[0].body, { account: { domain: 'acme.io' }, roles: ['CTO', 'VP Eng'], countries: ['GB'], limit: 3, max_credits: 6 });
@@ -280,7 +293,7 @@ test('facts and ledger take only an Agentic ID', async () => {
 });
 
 test('status never throws: no key, a bad key and an outage each say what to do', async () => {
-  assert.match((await ops.status({ baseUrl: 'http://x', apiKey: undefined })).fix, /plugin options/);
+  assert.match((await ops.status({ baseUrl: 'http://x', apiKey: undefined })).fix, /agentic-id login/);
   const bad = await ops.status({ baseUrl: 'http://x', apiKey: 'k', me: async () => { throw new AgenticIdError(401, 'auth.invalid_key', 'bad key'); } });
   assert.equal(bad.ok, false);
   assert.equal(bad.error, 'auth.invalid_key');
@@ -782,7 +795,7 @@ test('server address (#3): a typo, a non-Agentic server and a bad URL are not "n
   const env = { AGENTIC_ID_CONFIG_DIR: mkdtempSync(join(tmpdir(), 'aid-probe-')) };
   const typo = await ops.status(new AgenticId({ apiKey: '', baseUrl: 'http://127.0.0.1:9', env }));
   assert.deepEqual([typo.ok, typo.reachable, typo.error], [false, false, 'unreachable']);
-  assert.doesNotMatch(`${typo.summary} ${typo.fix}`, /Not signed in|agentic_id_login/);
+  assert.doesNotMatch(`${typo.summary} ${typo.fix}`, /Not signed in|agentic-id login/);
   assert.match(typo.fix, /server URL/);
   const bad = await ops.status(new AgenticId({ apiKey: '', baseUrl: 'agenticid.icustomer', env }));
   assert.equal(bad.error, 'bad_url');
@@ -799,7 +812,7 @@ test('server address (#3): a typo, a non-Agentic server and a bad URL are not "n
     async (baseUrl) => {
       const s = await ops.status(new AgenticId({ apiKey: '', baseUrl, env }));
       assert.deepEqual([s.ok, s.reachable], [false, true]);
-      assert.match(s.fix, /agentic_id_login/, 'a real server with no sign-in still says to sign in');
+      assert.match(s.fix, /agentic-id login/, 'a real server with no sign-in still says to sign in');
     },
   );
 });

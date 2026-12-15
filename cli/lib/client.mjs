@@ -15,7 +15,7 @@ import { isSourceFailure, shieldProblem, shieldReply, SOURCE_DOWN, SOURCE_FIX } 
 // The hosted Agentic ID service. A local V3 stack is http://127.0.0.1:3100: set it in the plugin
 // options or as AGENTIC_ID_URL.
 export const DEFAULT_URL = 'https://agenticid.icustomer.ai';
-export const CLIENT = 'agentic-id-plugin/0.10.0';
+export const CLIENT = 'agentic-id-plugin/0.11.0';
 
 /** How long a paid call may take before the server hands it over as a run (Prefer: wait=N, at most 20). */
 export const PAID_WAIT_S = 20;
@@ -30,10 +30,10 @@ export const KEY_PREFIX_RE = /^ic-[a-z]+-[A-Za-z0-9_-]{1,20}$/;
 export const isRun = (r) => Boolean(r && typeof r === 'object' && typeof r.run_id === 'string' && r.links && r.progress);
 
 const FIXES = {
-  'auth.invalid_key': 'Sign the user in now: call agentic_id_login (it opens the browser and returns a link); in a terminal, `agentic-id login`. Or they set a valid API key in the plugin options. Never ask for a key in the chat.',
-  'auth.missing_key': 'Sign the user in now: call agentic_id_login (it opens the browser and returns a link); in a terminal, `agentic-id login`. Or they set an API key in the plugin options. Never ask for a key in the chat.',
-  'auth.token_expired': 'The sign-in has run out. Call agentic_id_login to sign in again (terminal: `agentic-id login`).',
-  signed_out: 'Call agentic_id_login to sign in again (terminal: `agentic-id login`).',
+  'auth.invalid_key': 'The API key was refused or is not valid. Sign in instead: `agentic-id login` in a terminal (it opens the browser), and unset AGENTIC_ID_API_KEY, or replace the key. Never paste a key into the chat.',
+  'auth.missing_key': 'Not signed in. In a terminal the user runs `agentic-id login` (it opens the browser). In Claude Code, the hosted tools sign in from /mcp (agentic-id, Authenticate). Never ask for a password, code or key in the chat.',
+  'auth.token_expired': 'The sign-in has run out. In a terminal the user runs `agentic-id login` (it opens the browser). In Claude Code, the hosted tools sign in from /mcp (agentic-id, Authenticate). Never ask for a password, code or key in the chat.',
+  signed_out: 'Sign in again. In a terminal the user runs `agentic-id login` (it opens the browser). In Claude Code, the hosted tools sign in from /mcp (agentic-id, Authenticate). Never ask for a password, code or key in the chat.',
   'credits.insufficient': 'The wallet cannot cover this call. Stop and tell the user; do not retry or raise the cap. If they want more credits, `agentic-id topup <credits>` (the topup tool) returns a payment link for them to open.',
   'topup.unavailable': 'Buying credits is not available on this server. The user can add credits through their iCustomer account or team. Nothing was charged.',
   'credits.cap_too_low': 'max_credits is below the cheapest result. Ask the user before raising it.',
@@ -41,20 +41,20 @@ const FIXES = {
   'id.not_held': 'Facts and history are shown only for IDs this workspace holds. Resolve, enrich, find or discover it first; an ID copied from elsewhere will not open.',
   'feedback.not_held': 'Outcomes can only be reported for IDs this workspace holds. Resolve or enrich the person first, then report.',
   'request.invalid': 'Fix the fields listed in "issues" and call again. Nothing was charged.',
-  'find.persona_unreadable': 'Give at least one job title in roles, or a seniority (e.g. "director+").',
-  'lookalike.no_profile': 'No shared profile could be built from these seeds. Check each seed is a company domain that resolves (try agentic_id_resolve on one); use 3 or more of a similar kind. If well-known companies fail this way, the data behind them is unavailable right now: try again later rather than changing the seeds.',
+  'find.persona_unreadable': 'The job titles, seniority or function could not be read. Ask which roles matter, e.g. title ["VP Marketing"] or seniority "director+", or leave all three out for everyone at the company.',
+  'lookalike.no_profile': 'No shared profile could be built from these seeds. Check each seed is a company domain that resolves (try resolve on one); use 3 or more of a similar kind. If well-known companies fail this way, the data behind them is unavailable right now: try again later rather than changing the seeds.',
   'purpose.not_allowed': 'This purpose is not allowed for this data. Use b2b_outbound for outbound work, ad_audience for match.',
   'purpose.mismatch': 'The data was collected for a different purpose and cannot be reused for this one.',
   'pii.scope_required': 'This key cannot read contact values; they come back masked. Ask the workspace owner for a key with pii:read.',
   'identity.merge_blocked': 'These two records disagree on a strong identifier, so they were not merged. Review them; do not force it.',
   'service.unavailable': 'Agentic ID is not taking requests right now. Wait for retry_after_seconds and try again; nothing was charged.',
-  'service.timeout': 'The call may have completed. Check the usage log or the result before sending it again.',
+  'service.timeout': 'The call may have completed. Check what was spent (`agentic-id workspace`, or the credits tool) before sending it again.',
   'service.error': 'Agentic ID hit a fault. Try once more; if it repeats, report the request_id.',
   'idempotency.in_progress': 'The same request is still running. Wait, then ask again; it is not charged twice.',
   'idempotency.key_reused': 'Internal: a retry key was reused for a different request. Send the call again.',
-  unreachable: 'Nothing answered at this server address, so this is not a sign-in problem. Check the server URL in the plugin options (api_url) or AGENTIC_ID_URL for a typo, or clear it to use the hosted service; then run `agentic-id doctor`.',
-  not_agentic_id: 'Something answered at this address, but it is not an Agentic ID server. Check the server URL in the plugin options (api_url) or AGENTIC_ID_URL, or clear it to use the hosted service.',
-  bad_url: 'The server address must be a full web address such as https://agenticid.icustomer.ai. Fix it in the plugin options (api_url) or AGENTIC_ID_URL, or clear it to use the hosted service.',
+  unreachable: 'Nothing answered at this server address, so this is not a sign-in problem. Check the server URL in AGENTIC_ID_URL for a typo, or clear it to use the hosted service; then run `agentic-id doctor`.',
+  not_agentic_id: 'Something answered at this address, but it is not an Agentic ID server. Check the server URL in AGENTIC_ID_URL, or clear it to use the hosted service.',
+  bad_url: 'The server address must be a full web address such as https://agenticid.icustomer.ai. Fix AGENTIC_ID_URL, or clear it to use the hosted service.',
   'source.unavailable': SOURCE_FIX,
   timeout: 'The call took too long. Discover and lookalike can take minutes: narrow the filters or lower max_accounts, then retry once.',
   'intent.ambiguous': 'That request can be read more than one way, so nothing was run or charged. Run it again with --preview (preview: true) to see each reading, then send the filters of the one you mean, or run the preview\'s plan.',
@@ -260,7 +260,7 @@ export class AgenticId {
       const problem = shieldProblem({ ...json, detail: String(json.detail ?? res.statusText ?? 'Request failed.') }, { ownWallet: ownWallet || json.code === 'credits.insufficient' });
       const err = new AgenticIdError(res.status, json.code, problem.detail, problem);
       // A refused key blocks a stored sign-in: signing in again cannot help until the key is fixed or removed.
-      if (res.status === 401 && this.apiKey) err.fix = `The configured API key was refused. Replace it or remove it in the plugin options (or AGENTIC_ID_API_KEY)${hasSession(this.baseUrl, this.env) ? '; a sign-in is stored and will be used once the key is removed' : ', or remove it and sign in'}. Never paste a key into the chat.`;
+      if (res.status === 401 && this.apiKey) err.fix = `The configured API key was refused. Replace it or unset AGENTIC_ID_API_KEY (or AGENTIC_ID_API_KEY_FILE)${hasSession(this.baseUrl, this.env) ? '; a sign-in is stored and will be used once the key is removed' : ', or remove it and sign in'}. Never paste a key into the chat.`;
       throw err;
     }
   }

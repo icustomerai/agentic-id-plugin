@@ -88,15 +88,19 @@ before it buys, and to tell you what was charged.
 1. Install the plugin. There are no options to fill in:
 
    ```
-   /plugin install agentic-id --marketplace icustomerai/agentic-id-plugin
+   /plugin marketplace add icustomerai/agentic-id-plugin
+   /plugin install agentic-id@agentic-id
    ```
 
 2. Sign in: type `/mcp`, select `plugin:agentic-id:agentic-id`, and choose **Authenticate**. Your
    browser opens the iCustomer sign-in page; when it says you are signed in, go back to Claude
    Code. `/agentic-id:agentic-id-login` repeats these steps.
-3. Check it: `/mcp` shows agentic-id as connected.
-4. Ask Claude something like "Who are the VP-level marketing people at tallpinesoftware.com? Two
-   people, at most 4 credits."
+3. Check it: run `/agentic-id:agentic-id-status`. It makes one free call and tells you that you are
+   connected and how many credits you have. A new workspace starts with free credits.
+4. Try it:
+   - "Is jordan.lee@tallpinesoftware.com a real address?" (1 credit)
+   - "Who are the VP-level marketing people at tallpinesoftware.com? Two people, at most 4
+     credits."
 
 Each signed-in account has a workspace and a credit wallet of its own.
 
@@ -107,18 +111,12 @@ The same folder also installs as a Codex plugin and as a Cursor plugin; there yo
 `agentic-id` MCP server the way that host does it. Commands and the agent are Claude Code and
 Cursor only; the skills work in all three.
 
-## The optional CLI: files and estimates
+## Big files
 
-The hosted server answers one lookup or one batch at a time. It does not read CSV files or give a
-cost estimate before a call. For those there is
-a separate, optional command-line tool, `agentic-id`, published on npm:
-https://www.npmjs.com/package/agentic-id (Node.js 18 or later). The plugin does not install it.
-Its documentation is in the CLI section of this repository's README:
-https://github.com/icustomerai/agentic-id-plugin#cli.
-
-If it is installed, Claude can use it for whole files (dry run first, then a run with a credit
-cap, writing a new file next to yours), and for `agentic-id estimate`. Claude Code asks you before each command. The CLI has its
-own sign-in, `agentic-id login`.
+The plugin works lists through the hosted tools, about 50 rows at a time, and Claude never runs a
+program on your computer for it. For a whole large file, iCustomer also publishes a separate
+command-line tool that you install and run yourself; it is not part of this plugin, and the plugin
+never runs it. Its page: https://www.npmjs.com/package/agentic-id.
 
 ## What the plugin sends and stores
 
@@ -149,7 +147,7 @@ doesn't load them when you use the plugin.
 | The tools are missing | `/mcp`: check that agentic-id is connected |
 | `credits.insufficient` | The workspace balance can't cover the call. Ask Claude to buy credits: you get a secure payment link, and nothing is charged until you pay |
 | `rate_limited` | Wait a moment and try again |
-| `source.unavailable` | A data source behind Agentic ID was down. Nothing was charged for it; try later |
+| `source.unavailable` | A data source behind Agentic ID was down. You pay only for results that came back; try later |
 
 ## Support and license
 

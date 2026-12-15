@@ -81,7 +81,7 @@ async function json(fetchImpl, url, init, step) {
   try {
     res = await fetchImpl(url, { ...init, signal: AbortSignal.timeout(30_000) });
   } catch (e) {
-    throw new AuthError('unreachable', `Could not reach ${new URL(url).origin} during ${step}: ${e?.cause?.code ?? e?.message}.`, 'Check the server URL (AGENTIC_ID_URL or the plugin option) and your network.');
+    throw new AuthError('unreachable', `Could not reach ${new URL(url).origin} during ${step}: ${e?.cause?.code ?? e?.message}.`, 'Check the server URL (AGENTIC_ID_URL) and your network.');
   }
   const body = await res.json().catch(() => ({}));
   return { res, body };
@@ -89,8 +89,8 @@ async function json(fetchImpl, url, init, step) {
 
 export async function discover(baseUrl, fetchImpl = fetch) {
   const { res, body } = await json(fetchImpl, `${baseUrl}/.well-known/oauth-authorization-server`, { headers: { accept: 'application/json' } }, 'discovery');
-  if (res.status === 404) throw new AuthError('signin_unavailable', `${baseUrl} does not offer sign-in.`, 'Use an API key instead: set it in the plugin options or AGENTIC_ID_API_KEY.');
-  if (!res.ok || !body.authorization_endpoint || !body.token_endpoint) throw new AuthError('signin_unavailable', `Sign-in discovery failed (${res.status}).`, 'Try again, or use an API key.');
+  if (res.status === 404) throw new AuthError('signin_unavailable', `${baseUrl} does not offer sign-in.`, 'Use an API key instead: set AGENTIC_ID_API_KEY (your workspace owner can make one with `agentic-id keys create`).');
+  if (!res.ok || !body.authorization_endpoint || !body.token_endpoint) throw new AuthError('signin_unavailable', `Sign-in discovery failed (${res.status}).`, 'Try again in a minute, or use an API key (AGENTIC_ID_API_KEY).');
   // Every endpoint must live on the server we asked: a metadata document cannot send tokens elsewhere.
   for (const k of ['authorization_endpoint', 'token_endpoint', 'registration_endpoint', 'revocation_endpoint']) {
     if (body[k] && new URL(body[k]).origin !== new URL(baseUrl).origin) throw new AuthError('signin_unavailable', `Sign-in metadata points ${k} at another host.`, 'Do not sign in; report this.');
@@ -120,7 +120,7 @@ export async function login({ baseUrl, env = process.env, fetchImpl = fetch, io 
   const stored = readAll(env)[keyOf(baseUrl)] ?? {};
   let clientId = stored.client_id;
   if (!clientId) {
-    if (!meta.registration_endpoint) throw new AuthError('signin_unavailable', 'The server does not register clients.', 'Use an API key.');
+    if (!meta.registration_endpoint) throw new AuthError('signin_unavailable', 'The server does not register clients.', 'Use an API key instead: set AGENTIC_ID_API_KEY.');
     const { res, body } = await json(fetchImpl, meta.registration_endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ client_name: 'Agentic ID plugin (CLI)', redirect_uris: ['http://127.0.0.1/callback'] }) }, 'client registration');
     if (!res.ok || !body.client_id) throw new AuthError('signin_failed', `Client registration failed (${body.error ?? res.status}).`, 'Run "agentic-id login" again.');
     clientId = body.client_id;
@@ -232,7 +232,7 @@ export async function accessToken(baseUrl, { env = process.env, fetchImpl = fetc
           const now = loadSession(baseUrl, env);
           if (now && now.refresh_token !== latest.refresh_token && now.expires_at - Date.now() > REFRESH_SKEW_MS) return now.access_token;
           clearSession(baseUrl, env);
-          throw new AuthError('signed_out', 'Your sign-in has ended.', 'Sign in again: `agentic-id login`, or ask Claude to sign you in.');
+          throw new AuthError('signed_out', 'Your sign-in has ended.', 'Sign in again: run `agentic-id login` in a terminal.');
         }
         if (!res.ok || !body.access_token) throw new AuthError('refresh_failed', `Could not renew the sign-in (${body.error ?? res.status}).`, 'Try again in a minute. The sign-in is still stored.');
         saveSession(baseUrl, { client_id: latest.client_id, access_token: body.access_token, refresh_token: body.refresh_token ?? latest.refresh_token, expires_at: Date.now() + Number(body.expires_in ?? 3600) * 1000 }, env);

@@ -36,7 +36,7 @@ and a matching `max_credits` (1 credit per account). Companies already delivered
 workspace are skipped, so the same call again returns new ones.
 
 For tighter control (a hard size range, one country), use the profile as the starting filters
-for `discover`: count first with `count_only: true`, then buy.
+for `discover`: count first with `preview: true` (free), then buy.
 
 ## 4. People, only when asked
 
