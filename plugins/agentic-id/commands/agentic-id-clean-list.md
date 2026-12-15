@@ -9,8 +9,6 @@ If no file or rows were given, ask for them.
 
 Work it with the hosted Agentic ID tools only. Read the file yourself (header and rows); never run
 a command-line tool or script. For more than about 50 rows, offer to work the first 50 as a sample.
-Agentic ID also has a separate command-line tool for big files, which the user installs and runs
-themselves (see the plugin README). You never run it, install it or check for it.
 
 Always start with the skill's free first step: tell the user the row count, the columns that will
 be used, how many rows hold only personal data (never sent), and the most each step could cost.

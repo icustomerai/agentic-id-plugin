@@ -3,6 +3,19 @@
 All notable changes to this marketplace and the `agentic-id` plugin (named `onesource` before 0.4.0). Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 0.11.1 - 2026-12-15
+
+### Fixed
+- **Plugin directory: text scan timed out.** The directory couldn't finish searching the plugin's
+  text for commands and web addresses, so it didn't accept 0.11.0 automatically. About 80% of that
+  text was eval cases and mocks. They now live in `evals/` at the repository root, outside the
+  plugin folder; `test/evals.sh` copies the plugin and the evals together before it runs. The
+  plugin's text went from about 450 KB to about 85 KB. `test/directory-check.mjs` blocks an
+  `evals/` folder in the plugin and plugin text over 100 KB.
+- The plugin README no longer shows install commands or the CLI's web address, and the clean-list
+  command no longer mentions installing the CLI. The only web address left in the plugin's
+  instructions is the hosted MCP server's.
+
 ## 0.11.0 - 2026-12-02
 
 From a review of the plugin's user experience. No server change is needed.

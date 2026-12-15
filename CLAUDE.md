@@ -48,8 +48,8 @@ change is done; a failure there is a failure, not a warning to explain away.
 2. **Name tools by their short name** (`validate`, `resolve`, ...). Never write
    `mcp__plugin_agentic-id_agentic-id__<tool>` or any `mcp__...` in skills, agents or commands: only
    Claude Code builds that name (MCP_TOOL_NAME_CLAUDE_CODE_ONLY). An agent leaves `tools` out and
-   takes tools away with `disallowedTools`. `evals/` graders may use the Claude Code name; they only
-   run under `claude plugin eval`.
+   takes tools away with `disallowedTools`. `evals/` graders (at the repository root) may use the Claude Code name; they
+   only run under `claude plugin eval`.
 3. **No download-and-execute text** anywhere the directory reads: every text file in the plugin and
    the repository `README.md` (RUNTIME_FETCH_EXEC). No `npx`, `bunx`, `uvx`, `pnpm dlx`, `yarn dlx`,
    `pipx run`, `curl ... | sh`, `bash <(curl ...)`, `iwr ... | iex`, or `$(...)` on a `curl` line. No
@@ -74,8 +74,13 @@ change is done; a failure there is a failure, not a warning to explain away.
 9. **Claude never runs the CLI or uses an API key from the plugin.** The directory holds a plugin for
    a person when it has Claude run a little-known package or sign in with a key (review flag,
    2026-12-10). Skills, commands and the agent use the hosted tools only; lists go through the
-   `clean-a-list` skill about 50 rows at a time. The plugin README may link the CLI's npm page as a
-   separate tool the user runs; nothing in the plugin tells Claude to run, install or check for it.
+   `clean-a-list` skill about 50 rows at a time. Nothing in the plugin tells Claude to run, install or
+   check for the CLI; the repository README (outside the plugin) is where it is described.
+10. **Keep the plugin's text small.** The directory searches every text file in the plugin for
+   commands and web addresses; when there is too much text the search times out and the version is
+   not accepted (2026-12-15). Evals and mocks live in `evals/` at the repository root, never in the
+   plugin folder (`test/evals.sh` copies them in to run). Plugin text stays under 100 KB. The plugin
+   README shows no install commands and no web addresses besides the MCP server's.
 
 Listing-only keys are fine: `privacyPolicyUrl` in the Claude manifest is read by the directory and
 ignored by Claude Code (UNKNOWN_KEY, no action).

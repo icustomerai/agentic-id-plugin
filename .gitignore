@@ -18,4 +18,5 @@ usage.jsonl
 .agentic-id/
 mcp.local.json
 test/eval-results.json
-plugins/agentic-id/evals/results/
+evals/results/
+.eval-plugin/

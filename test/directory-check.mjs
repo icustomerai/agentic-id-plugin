@@ -27,7 +27,7 @@
 // The portal stays the source of truth: the brand, name-taken and security-scan checks need its
 // data and can't run here. No network, no credentials.
 import { execFileSync } from 'node:child_process';
-import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -440,6 +440,15 @@ for (const file of files.filter((f) => /\.md$/i.test(f) && !/\/evals\//.test(f))
     if (CLI_RUN.some((re) => re.test(line))) add('BLOCK', 'Plugin text runs the CLI or uses an API key; use the hosted tools only (reviewed behaviour: little-known package, key sign-in)', `${relative(ROOT, file)}:${i + 1}`);
   });
 }
+
+// Text scan timed out: the directory searches every text file in the plugin for commands and web
+// addresses, and a plugin with too much text can't be scanned, so it isn't accepted automatically
+// (directory review, 2026-12-15). Evals and mocks live in evals/ at the repository root, never in
+// the plugin folder, and the plugin's total text stays under a budget.
+if (existsSync(join(PLUGIN, 'evals'))) add('BLOCK', 'evals/ inside the plugin folder; keep it at the repository root (text scan timed out)', rel(join(PLUGIN, 'evals')));
+const TEXT_BUDGET = 100_000;
+const textBytes = files.filter((f) => /\.(md|json|txt|ya?ml)$/i.test(f)).reduce((n, f) => n + statSync(f).size, 0);
+if (textBytes > TEXT_BUDGET) add('BLOCK', `Plugin text is ${textBytes} bytes, over the ${TEXT_BUDGET} budget (text scan timed out); trim it`, rel(PLUGIN));
 
 // Business contacts without sources, basis and opt-out: the tools return named people's work
 // contact channels, so the plugin README must state where the data comes from, the legal basis,
