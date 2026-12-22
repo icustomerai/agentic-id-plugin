@@ -427,6 +427,20 @@ for (const file of fetchScan) {
   });
 }
 
+// Word scan (2026-12-22): the portal matches words, not commands. It flagged "install" in
+// README.md, skills/agentic-id/SKILL.md and skills/clean-a-list/SKILL.md, and asks to remove
+// install steps, download and shell commands, package manager names such as npm, variables such
+// as $TOKEN and settings-file names such as .mcp.json from every plugin file. Manifests and
+// command arguments that a host needs ($schema, ./mcp.json, $ARGUMENTS) are left for an appeal.
+const WORD_SCAN = [/\binstall(s|ed|ing|ation)?\b/i, /\b(npm|pnpm|yarn|pip3?|brew|apt-get)\b/i, /\bdownload/i, /\b(shell|bash|zsh|powershell|terminal)\b/i, /\.mcp\.json\b/, /\b(CLAUDE|AGENTS)\.md\b/, /\bSessionStart\b/, /--allowedTools\b/, /&#\d+;/, /\bwindow\.(top|location)\b/];
+for (const file of files.filter((f) => /\.(md|markdown|txt)$/i.test(f))) {
+  read(file).split('\n').forEach((line, i) => {
+    if (/^disallowedTools:/.test(line)) return; // the agent's own tool limits (keeps it from running programs)
+    const hit = WORD_SCAN.find((re) => re.test(line));
+    if (hit) add('BLOCK', `Plugin text has a word the directory's text check flags (${hit.source}); reword it`, `${relative(ROOT, file)}:${i + 1}`);
+  });
+}
+
 // Reviewed behaviour: a plugin that has Claude run a little-known package or sign in with a key is
 // held for a person (directory review, 2026-12-10: "running a little-known package", "signing in
 // with a key"). Skills, commands and the agent never tell Claude to run the agentic-id CLI, check

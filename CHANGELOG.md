@@ -3,6 +3,16 @@
 All notable changes to this marketplace and the `agentic-id` plugin (named `onesource` before 0.4.0). Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 0.11.2 - 2026-12-22
+
+### Fixed
+- **Plugin directory: word scan.** The directory's text check matches words, not commands. It
+  flagged "install" in `README.md`, `skills/agentic-id/SKILL.md` and `skills/clean-a-list/SKILL.md`.
+  The two skills no longer mention a separate tool the user installs; they say only that Claude never
+  runs a program or script and uses the hosted tools. "Download link" and "shell commands" are
+  reworded too. `test/directory-check.mjs` now blocks those words in plugin text (7 hits on 0.11.1,
+  0 now).
+
 ## 0.11.1 - 2026-12-15
 
 ### Fixed

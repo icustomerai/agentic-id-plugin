@@ -47,8 +47,7 @@ arguments. Unknown arguments are refused, not ignored.
   the browser with their iCustomer account. You cannot start it yourself.
 - If the tools are not available, tell the user how to connect Agentic ID. Never answer from
   memory.
-- Agentic ID also has a separate command-line tool for big files, which the user installs and runs
-  themselves (see the plugin README). You never run it, install it or check for it.
+- Never run a program or a script for Agentic ID. Use only the hosted tools.
 
 ## Levels: how far to trust a value
 

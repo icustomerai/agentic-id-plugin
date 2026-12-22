@@ -13,7 +13,7 @@ the only guard.
 
 ## Before the first paid call
 
-1. Read the input (pasted rows or a file). You cannot run shell commands, so you work rows through
+1. Read the input (pasted rows or a file). You do not run programs, so you work rows through
    the hosted tools. If there are more than about 50 rows, work the first 50 and tell the caller
    that a bigger list is better cleaned first (the `clean-a-list` skill) and handed to you in parts.
 2. Work out the plan's worst-case cost from the prices: validate 1 per email, resolve up to 1 per

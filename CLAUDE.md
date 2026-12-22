@@ -81,6 +81,13 @@ change is done; a failure there is a failure, not a warning to explain away.
    not accepted (2026-12-15). Evals and mocks live in `evals/` at the repository root, never in the
    plugin folder (`test/evals.sh` copies them in to run). Plugin text stays under 100 KB. The plugin
    README shows no install commands and no web addresses besides the MCP server's.
+11. **No flagged words in plugin text** (2026-12-22). The directory's text check matches words: no
+   "install", package-manager names (npm, pip, brew), "download", "shell"/"terminal", settings or
+   agent file names (`.mcp.json`, `CLAUDE.md`), hook names, Claude Code flags, character codes or
+   `${...}` options in any Markdown or text file in the plugin. Say "Claude never runs a program or
+   script" instead of describing a separate tool. Manifest fields a host needs (`$schema`,
+   `"mcpServers": "./mcp.json"`, `disallowedTools: Bash`, `$ARGUMENTS` in commands) stay; explain
+   them in an appeal if they are flagged.
 
 Listing-only keys are fine: `privacyPolicyUrl` in the Claude manifest is read by the directory and
 ignored by Claude Code (UNKNOWN_KEY, no action).
