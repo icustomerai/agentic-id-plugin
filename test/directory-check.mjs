@@ -451,6 +451,26 @@ for (const file of wordScanFiles) {
   });
 }
 
+// Setup steps in the plugin README (2026-12-22). The portal refused 0.11.2 (c20ed0d) for "README.md
+// (install)" although the word "install" was nowhere in the plugin: "(install)" names a kind of text,
+// not the word it found. It had fetched only the plugin folder (21 files, 78.8 kB), so README.md is the
+// plugin's own. The portal does not show the line; the numbered "Set up" steps are the likeliest cause,
+// so the README has none: no setup heading, numbered steps, "add the plugin", /plugin or /mcp steps.
+// "hooks" and "scripts" are out as a precaution. The sign-in steps live in the login command.
+const SETUP_STEPS = [
+  [/^#+\s*(set ?up|setup|install\w*|getting started|quick ?start)\b/i, 'setup heading'],
+  [/^\s*\d+[.)]\s/, 'numbered steps'],
+  [/\b(add|get|enable|install)\s+(the|this)\s+plugin\b|\bplugin directory\b|\bmarketplace\b/i, 'how to add the plugin'],
+  [/(^|[\s`(])\/(mcp|plugin)\b/, '/mcp or /plugin step'],
+  [/\b(hooks?|scripts?)\b/i, 'hooks or scripts'],
+];
+if (readme) {
+  read(readme).split('\n').forEach((line, i) => {
+    const hit = SETUP_STEPS.find(([re]) => re.test(line));
+    if (hit) add('BLOCK', `Setup steps in the plugin README, which the directory flags as "(install)": ${hit[1]}`, `${relative(ROOT, readme)}:${i + 1}`);
+  });
+}
+
 // Reviewed behaviour: a plugin that has Claude run a little-known package or sign in with a key is
 // held for a person (directory review, 2026-12-10: "running a little-known package", "signing in
 // with a key"). Skills, commands and the agent never tell Claude to run the agentic-id CLI, check

@@ -6,7 +6,7 @@ check a work mailbox, enrich a contact or company, find people in a role, build 
 your ideal customer profile, de-duplicate leads, and say how far each value can be trusted.
 
 The plugin is only instructions for Claude (six skills, one agent, four commands) and the address
-of the hosted server. It runs nothing on your computer: no local server, hooks or scripts.
+of the hosted server. It runs nothing on your computer.
 
 ## What it connects to
 
@@ -42,12 +42,14 @@ the evidence behind each match. It does not sell lists.
 - **Commands:** `/agentic-id:agentic-id-login`, `/agentic-id:agentic-id-status`,
   `/agentic-id:agentic-id-clean-list`, `/agentic-id:agentic-id-usage`.
 
-## Set up
+## Your account
 
-1. Add the plugin from the Claude plugin directory. There are no options to fill in.
-2. Sign in: type `/mcp`, select `plugin:agentic-id:agentic-id`, and choose **Authenticate**.
-3. Run `/agentic-id:agentic-id-status` to check the connection and your free starting credits.
-4. Try: "Is jordan.lee@tallpinesoftware.com a real address?" (1 credit)
+Agentic ID needs an iCustomer account, and a new workspace starts with free credits. In Claude Code
+and Cursor, `/agentic-id:agentic-id-login` explains how to sign in and
+`/agentic-id:agentic-id-status` shows the connection and your credits; in any app, you can ask
+Claude the same things.
+
+A first question to ask: "Is jordan.lee@tallpinesoftware.com a real address?" (1 credit)
 
 Never paste a password, code or API key into the chat. Claude will never ask for one.
 
