@@ -2,7 +2,7 @@
 
 > **Hosted server.** The tools come from the hosted MCP server at `https://agenticid.icustomer.ai/mcp`
 > (Streamable HTTP, sign-in with your iCustomer account). Some sections below still name the older
-> development endpoint; use the hosted URL. Agents without MCP can use the `agentic-id` CLI from npm.
+> development endpoint; use the hosted URL. Agents without MCP can use the command-line tool ([cli.md](cli.md)).
 > See [v3.md](v3.md).
 
 Agentic ID has two parts that work in any agent:
@@ -67,8 +67,8 @@ hooks, no scripts. There are no plugin options.
 
 Try it without installing: `claude --plugin-dir /path/to/agentic-id-plugin/plugins/agentic-id`.
 
-**CSV files, credits and estimates** need the `agentic-id` CLI from npm; the skills use it when it
-is installed, and Claude Code asks before each command.
+The skills use only the hosted tools and never run the command-line tool. For whole CSV files,
+run the command-line tool yourself ([cli.md](cli.md)).
 
 **Headless runs (CI).** Sign in once in an interactive session; `claude -p` reuses that sign-in:
 
@@ -132,10 +132,8 @@ version you install.
 
 ## Muse Code
 
-The Muse Code beta does not support MCP servers. It does read skills from `~/.agents/skills`, and
-the `agentic-id` skill tells the agent to use the `agentic-id` CLI when the MCP tools are missing.
-So install the skills and the [CLI](../README.md#cli-preview), run `agentic-id login` once in your
-terminal, and Muse Code can call Agentic ID through the shell.
+The Muse Code beta does not support MCP servers, so it can't reach the Agentic ID tools, and the
+skills don't run the command-line tool for it. Use the command-line tool yourself ([cli.md](cli.md)).
 
 ## Any other agent
 

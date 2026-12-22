@@ -15,8 +15,7 @@ Everything here uses the hosted Agentic ID tools. Nothing is run on the user's c
 - **A pasted list, or a CSV file of up to about 50 rows:** work it with the hosted tools (step 4).
   To read a file, read its header and rows yourself; do not paste the rows back into the chat.
 - **More than about 50 rows:** offer to work the first 50 as a sample, and say that a whole large
-  file is better cleaned outside the chat. Agentic ID also has a separate command-line tool for big files, which the user installs and runs
-  themselves (see the plugin README). You never run it, install it or check for it.
+  file is better cleaned outside the chat, in parts.
 
 ## 1. Look at the list first (free)
 
@@ -90,4 +89,4 @@ Do none of it without a yes.
 - Do not paste rows from the file into the chat beyond a short sample the user can already see,
   and never repeat a personal email address or phone number from the file: say "data row 7"
   instead.
-- Never run a command-line tool or a script to work the list. Agentic ID also has a separate command-line tool for big files, which the user installs and runs themselves (see the plugin README). You never run it, install it or check for it.
+- Never run a program or a script to work the list. Work it only through the hosted tools.

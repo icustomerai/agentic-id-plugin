@@ -283,7 +283,7 @@ anyone reads it; reading its results again never charges again.
 | --- | --- | --- |
 | `run_status` | `run_id` | Where it stands: `status`, `progress`, credits charged |
 | `run_results` | `run_id`, `after` (from the last answer) | The next results, waiting up to 10 seconds for new ones |
-| `run_export` | `run_id` | A download link for every result as CSV, good for an hour. Anyone with the link can open it: give it only to the user |
+| `run_export` | `run_id` | A link to every result as CSV, good for an hour. Anyone with the link can open it: give it only to the user |
 | `run_cancel` | `run_id` | Stops it: nothing more is spent; what was delivered stays delivered and charged |
 | `run_resume` | `run_id`, `max_credits` | Carries on with a paused run. It spends again: only with the user's yes and their number. A run paused on `usage_limit` can resume only after the limit resets |
 
