@@ -55,7 +55,9 @@ change is done; a failure there is a failure, not a warning to explain away.
    `pipx run`, `curl ... | sh`, `bash <(curl ...)`, `iwr ... | iex`, or `$(...)` on a `curl` line. No
    install commands either (`npm install -g`, `pip install`, `brew install`, ...): the directory flagged
    `npm install -g agentic-id` in the repository README and asks to point to the tool's own install
-   instructions instead. To install the CLI, link https://www.npmjs.com/package/agentic-id.
+   instructions instead. The plugin and the repository README neither link nor describe installing the
+   CLI (2026-12-22); its docs, the REST API and API keys live in `docs/cli.md`, tests and releases in
+   `docs/development.md`.
 4. **The name stays `agentic-id`.** The directory flags it as close to other listings
    (NAME_CONFUSABLE); we keep it and appeal (decided 2026-11-30). Do not change `name`, `displayName`
    or `author.name` without the founders: a rename changes every command prefix, and once live it

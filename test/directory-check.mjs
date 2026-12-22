@@ -432,12 +432,22 @@ for (const file of fetchScan) {
 // install steps, download and shell commands, package manager names such as npm, variables such
 // as $TOKEN and settings-file names such as .mcp.json from every plugin file. Manifests and
 // command arguments that a host needs ($schema, ./mcp.json, $ARGUMENTS) are left for an appeal.
-const WORD_SCAN = [/\binstall(s|ed|ing|ation)?\b/i, /\b(npm|pnpm|yarn|pip3?|brew|apt-get)\b/i, /\bdownload/i, /\b(shell|bash|zsh|powershell|terminal)\b/i, /\.mcp\.json\b/, /\b(CLAUDE|AGENTS)\.md\b/, /\bSessionStart\b/, /--allowedTools\b/, /&#\d+;/, /\bwindow\.(top|location)\b/];
-for (const file of files.filter((f) => /\.(md|markdown|txt)$/i.test(f))) {
+// Runs on every text file in the plugin and on the repository README.
+const WORD_SCAN = [
+  /\binstall(s|ed|ing|ation)?\b/i, /\b(npm|npx|pnpm|yarn|pip3?|pipx|brew|bunx|uvx|apt-get)\b/i, /npmjs\.com/i,
+  /\bdownload/i, /\b(shell|bash|zsh|powershell|terminal)\b/i, /\b(curl|wget)\b/,
+  /\$(?!ARGUMENTS\b|schema\b)[A-Z_][A-Z0-9_]{2,}\b/, /\$\{/, /\.mcp\.json\b/, /\b(CLAUDE|AGENTS)\.md\b/,
+  /\b(SessionStart|PreToolUse|PostToolUse|UserPromptSubmit)\b/, /--(allowedTools|dangerously-skip-permissions|plugin-dir)\b/,
+  /&#x?[0-9a-f]+;/i, /\bwindow\.(top|location|open)\b/, /\]\([^)\s]*\s[^)]*\)/,
+];
+// Fields a host needs to load the plugin, left for an appeal if the portal ever names them.
+const WORD_SCAN_KEEP = [/^disallowedTools:/, /"\$schema"\s*:/, /"mcpServers"\s*:\s*"\.\/mcp\.json"/, /"installation"\s*:/];
+const wordScanFiles = files.filter((f) => /\.(md|markdown|txt|json|ya?ml)$/i.test(f)).concat([join(ROOT, 'README.md')]).filter((f, i, a) => existsSync(f) && a.indexOf(f) === i);
+for (const file of wordScanFiles) {
   read(file).split('\n').forEach((line, i) => {
-    if (/^disallowedTools:/.test(line)) return; // the agent's own tool limits (keeps it from running programs)
+    if (WORD_SCAN_KEEP.some((re) => re.test(line))) return;
     const hit = WORD_SCAN.find((re) => re.test(line));
-    if (hit) add('BLOCK', `Plugin text has a word the directory's text check flags (${hit.source}); reword it`, `${relative(ROOT, file)}:${i + 1}`);
+    if (hit) add('BLOCK', `Text the directory's word check flags (${hit.source}); reword it`, `${relative(ROOT, file)}:${i + 1}`);
   });
 }
 
