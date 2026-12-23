@@ -15,8 +15,8 @@ change is done; a failure there is a failure, not a warning to explain away.
 - `node test/directory-check.mjs`: the Claude plugin directory's pre-submission rules, for an
   organization that is **not Verified** (iCustomer today). `--strict` also fails on reviewer holds.
 - `node test/hosts-check.mjs`: the Claude Code, Codex and Cursor packagings agree.
-- `claude plugin validate plugins/agentic-id` and `claude plugin validate .`: schema, and the README
-  install line.
+- `claude plugin validate plugins/agentic-id` and `claude plugin validate .`: schema. Ignore its advice
+  to add a `/plugin install` line to the plugin README: the directory refuses that text (rule 12).
 
 ## One plugin, three hosts
 
@@ -90,6 +90,12 @@ change is done; a failure there is a failure, not a warning to explain away.
    script" instead of describing a separate tool. Manifest fields a host needs (`$schema`,
    `"mcpServers": "./mcp.json"`, `disallowedTools: Bash`, `$ARGUMENTS` in commands) stay; explain
    them in an appeal if they are flagged.
+12. **No setup steps in the plugin README** (2026-12-22). The portal refused 0.11.2 for "`README.md`
+   (install)" with no "install" in the plugin: the word in brackets names a kind of text, not the
+   word found. The scan fetched only the plugin folder, so a `README.md` it names is
+   `plugins/agentic-id/README.md`. No setup heading, numbered steps, "add the plugin", `/mcp` or
+   `/plugin` steps there; sign-in steps live in the login command and the skills. The portal does
+   not show the line, so this is the likeliest cause, not a confirmed one.
 
 Listing-only keys are fine: `privacyPolicyUrl` in the Claude manifest is read by the directory and
 ignored by Claude Code (UNKNOWN_KEY, no action).

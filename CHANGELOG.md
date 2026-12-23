@@ -3,6 +3,16 @@
 All notable changes to this marketplace and the `agentic-id` plugin (named `onesource` before 0.4.0). Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 0.11.3 - 2026-12-22
+
+### Fixed
+- **Plugin directory: setup steps in the plugin README.** The directory refused 0.11.2 for
+  "`README.md` (install)" although the word "install" was nowhere in the plugin. "(install)" names a
+  kind of text, not the word it found, and the likeliest cause is the README's numbered "Set up"
+  steps, which 0.11.2 left as they were. The README now has no setup steps; it points to the
+  `/agentic-id:agentic-id-login` and `/agentic-id:agentic-id-status` commands.
+  `test/directory-check.mjs` blocks setup steps in the plugin README (6 hits on 0.11.2, 0 now).
+
 ## 0.11.2 - 2026-12-22
 
 ### Fixed
